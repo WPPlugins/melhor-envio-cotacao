@@ -40,6 +40,7 @@
             $optionals->MP = isset($_POST['MP'])? true : false;
             $optionals->VD = isset($_POST['VD'])? true : false;
             $optionals->MR = isset($_POST['MR'])? true : false;
+            $optionals->AA = isset($_POST['AA'])? true : false;
 
             $optionals->DE = isset($_POST['DE'])? (int) wp_filter_nohtml_kses(sanitize_text_field($_POST['DE'])) : "";
             $optionals->PL = isset($_POST['PL'])? (float) wp_filter_nohtml_kses(sanitize_text_field($_POST['PL'])) : "";
@@ -191,6 +192,7 @@
                         $saved_optionals->CF = true;
                         $saved_optionals->AR = false;
                         $saved_optionals->MP = false;
+                        $saved_optionals->AA = false;
                         $saved_optionals->VD = true;
                         $saved_optionals->DE = 0;
                         $saved_optionals->PL = 0;
@@ -214,6 +216,10 @@
                 <div>
                     <input type="checkbox" class="toggle" id="valor_declarado" name="VD" <?= $saved_optionals->VD ? "checked" : "" ?>>
                     <label title="Declara o valor dos produtos enviados para a transportadora" for="valor_declarado">Valor Declarado</label>
+                </div>
+                <div>
+                    <input type="checkbox" class="toggle" id="autocomplete_address" name="AA" <?= $saved_optionals->AA ? "checked" : "" ?>>
+                    <label title="Usar autocomplete de endereço" for="autocomplete_address">Usar autocomplete de endereço</label>
                 </div>
             </div>
 
