@@ -19,28 +19,33 @@ function wpmelhorenvio_getJsonOrders(){
     $dp    = is_null( null ) ? wc_get_price_decimals() : 2 ;
     $datas = array();
     foreach($orders as $order){
+        
+        $wcOrder = new WC_Order($order->get_id());
+    
         $data = array(
             'id'                         => $order->get_id(),
-            'number'                     => $order->get_order_number(),
-            'currency'                   => $order->get_currency(),
-            'price'                      => $order->get_total(),
-            'date_modified'              => wc_rest_prepare_date_response( $order->get_date_modified() ), // v1 API used UTC.
-            'customer_id'                => $order->get_customer_id(),
-            'customer_email'             => $order->get_billing_email(),
-            'customer_phone'             => $order->get_billing_phone(),
-            'customer_document'          => $order->billing_cpf,
-            'customer_company_document'  => $order->billing_cnpj,
-            'customer_state_register'    => $order->billing_ie,
+            'number'                     => $wcOrder->get_order_number(),
+            'currency'                   => $wcOrder->get_currency(),
+            'price'                      => $wcOrder->get_total(),
+            'date_modified'              => wc_rest_prepare_date_response( $wcOrder->get_date_modified() ), // v1 API used UTC.
+            'customer_id'                => $wcOrder->get_customer_id(),
+            'customer_email'             => $wcOrder->get_billing_email(),
+            'customer_phone'             => $wcOrder->get_billing_phone(),
+            'customer_document'          => $wcOrder->billing_cpf,
+            'customer_company_document'  => $wcOrder->billing_cnpj,
+            'customer_state_register'    => $wcOrder->billing_ie,
             'cotacoes'                   => array(),
-            'shipping'                   => array(),
-            'customer_note'              => $order->get_customer_note(),
-            'date_completed'             => wc_rest_prepare_date_response( $order->get_date_completed(), false ), // v1 API used local time.
-            'date_paid'                  => wc_rest_prepare_date_response( $order->get_date_paid(), false ), // v1 API used local time.
-            'cart_hash'                  => $order->get_cart_hash(),
+            'shipping'                   => $wcOrder->get_address('shipping'),
+            'customer_note'              => $wcOrder->get_customer_note(),
+            'date_completed'             => wc_rest_prepare_date_response( $wcOrder->get_date_completed(), false ), // v1 API used local time.
+            'date_paid'                  => wc_rest_prepare_date_response( $wcOrder->get_date_paid(), false ), // v1 API used local time.
+            'cart_hash'                  => $wcOrder->get_cart_hash(),
             'line_items'                 => array(),
         );
+
         // Add addresses.
-        $data['shipping'] = $order->get_address( 'shipping' );
+        // $data['shipping'] = $order->get_address( 'shipping' );
+        
         // Add line items.
         foreach ( $order->get_items() as $item_id => $item ) {
             $product      = $order->get_product_from_item( $item );
