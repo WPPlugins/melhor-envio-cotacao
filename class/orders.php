@@ -15,6 +15,7 @@ include_once plugin_dir_path(__FILE__).'quotation.php';
 include_once plugin_dir_path(__FILE__).'tracking.php';
 
 function wpmelhorenvio_getJsonOrders(){
+
     $orders = wc_get_orders(['limit' => '600']);
     $dp    = is_null( null ) ? wc_get_price_decimals() : 2 ;
     $datas = array();

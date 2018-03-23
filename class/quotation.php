@@ -13,6 +13,7 @@ include_once ABSPATH.WPINC.'/option.php';
 include_once ABSPATH.WPINC.'/class-requests.php';
 
 function wpmelhorenvio_getCotacao($package){
+    
     $client = new WP_Http();
     $token = get_option('wpmelhorenvio_token');
     $pacote =  wpmelhorenvio_getPackage($package);

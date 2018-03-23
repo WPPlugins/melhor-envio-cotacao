@@ -15,6 +15,8 @@ include_once plugin_dir_path(__FILE__).'quotation.php';
 include_once plugin_dir_path(__FILE__).'tracking.php';
 
 function wpmelhorenvio_getJsonOrders(){
+
+
     $orders = wc_get_orders(['limit' => '200']);
     $dp    = is_null( null ) ? wc_get_price_decimals() : 2 ;
     $datas = array();
@@ -46,16 +48,21 @@ function wpmelhorenvio_getJsonOrders(){
 
         // Add addresses.
         // $data['shipping'] = $order->get_address( 'shipping' );
-        
+
+
         // Add line items.
         if (!empty( $wcOrder->get_items())) {
             foreach ( $wcOrder->get_items() as $item_id => $item ) {
+
                 $product      = $wcOrder->get_product_from_item( $item );
+
+        
                 $product_id   = 0;
                 $variation_id = 0;
                 $product_sku  = null;
                 // Check if the product exists.
                 if ( is_object( $product ) ) {
+
                     $product_id   = $item->get_product_id();
                     $variation_id = $item->get_variation_id();
                     $product_sku  = $product->get_sku();
@@ -74,7 +81,7 @@ function wpmelhorenvio_getJsonOrders(){
                         'value' => wc_clean( $formatted_meta->display_value ),
                     );
                 }
-                $line_item = array(
+                $line_item[] = array(
                     'id'           => $item_id,
                     'name'         => $item['name'],
                     'sku'          => $product_sku,
@@ -90,7 +97,7 @@ function wpmelhorenvio_getJsonOrders(){
                 );
 
             }
-            $data['line_items'][] = $line_item;
+            $data['line_items'] = $line_item;
         }
 
         // Add shipping.
@@ -166,25 +173,72 @@ function wpmelhorenvio_getCustomerCotacaoAPI($order){
 }
 
 function wpmelhorenvio_getPackageInternal($package){
-    $volume =0;
+
     $weight =0;
-    $total  =0;
+    $valor =0;
     $pacote = new stdClass();
+
+    $products = [];
     foreach ($package['line_items'] as $item){
-        $width = $item['width'];
-        $height = $item['height'];
-        $length = $item['length'];
-        $weight = $item['weight']  * $item['quantity'];
+
+        $weight = $weight + wc_get_product($item['product_id'])->get_weight()  * $item['quantity'];
         $valor = wc_get_product($item['product_id'])->get_price() * $item['quantity'];
-        $volume  = $volume +  (int) ($width * $length * $height) * $item['quantity'];
-        $total += $valor ;
+
+        $products[] = [
+            "id"       => $item['product_id'], 
+            "weight"   =>  wc_get_product($item['product_id'])->get_weight(), 
+            "width"    =>  wc_get_product($item['product_id'])->get_width(), 
+            "height"   => wc_get_product($item['product_id'])->get_height(), 
+            "length"   => wc_get_product($item['product_id'])->get_length(),
+            "quantity" => $item['quantity'], 
+            "insurance_value" => wc_get_product($item['product_id'])->get_price() * $item['quantity']
+        ];
+
     }
+    
+    $token = get_option('wpmelhorenvio_token');
+    $client = new WP_Http();
+
+    $body = [
+        "from" => [
+            "postal_code" => "96020360",
+            'address'     => 'Endereço do remetente',
+            'number'      => '1'
+        ],
+        'to' => [
+            'postal_code' => '96065710',
+            'address'     => 'Endereço do destinatario',
+            'number'      => '2'
+        ],
+        'products' => $products,
+        'options' => [
+            "insurance_value" => 20.50,
+            "receipt"         => false, 
+            "own_hand"        => false, 
+            "collect"         => false 
+        ],
+        "services" => "1,2" 
+    ];
+
+    $params = array(
+        'headers'           =>  [
+            'Content-Type'  => 'application/json',
+            'Accept'        =>  'application/json',
+            'Authorization' =>  'Bearer '.$token
+        ],
+        'body'  => json_encode($body),
+        'timeout'=>10);
+
+    $response = $client->post('https://www.melhorenvio.com.br/api/v2/me/shipment/calculate',$params);
+    $resposta = json_decode($response['body']);
+
     $side   =  ceil(pow($volume,1/3));
-    $pacote->width  = $side >= 12  ? $side : 12;
-    $pacote->height = $side >= 4   ? $side : 4;
-    $pacote->length = $side >= 17  ? $side : 17;
+    $pacote->width  = $resposta[0]->packages[0]->dimensions->width >= 12  ? $resposta[0]->packages[0]->dimensions->width : 12;
+    $pacote->height = $resposta[0]->packages[0]->dimensions->height >= 4   ? $resposta[0]->packages[0]->dimensions->height : 4;
+    $pacote->length = $resposta[0]->packages[0]->dimensions->length >= 17  ? $resposta[0]->packages[0]->dimensions->length : 17;
     $pacote->weight = $weight;
     $pacote->value = $valor;
+
     return $pacote;
 }
 
@@ -300,6 +354,7 @@ function wpmelhorenvio_getObjectTo(){
 }
 
 function wpmelhorenvio_getObjectPackage(){
+
     $return = new stdClass();
     $volume =0;
     $weight =0;
