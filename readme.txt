@@ -58,9 +58,17 @@ Para habilitar a sua conta é necessário se cadastrar no site do Melhor Envio, 
 *Pagamento de etiquetas
 *Impressão de etiquetas
 
-= 1.6 =
+= 1.0.6 =
 
 * Correção listagem de pedidos
+
+== Notas de Atualização ==
+
+
+= 1.0.11 =
+
+* Correção de calculo frete para pedidos com mais de um produto
+* Opção de Desabilitar SSL nas requesições
 
 == Notas de Atualização ==
 

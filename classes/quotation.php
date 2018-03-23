@@ -24,6 +24,7 @@ function wpmelhorenvio_getCotacao($package){
         'headers'=>['Content-Type'  => 'application/json',
             'Accept'        =>'application/json',
             'Authorization' => 'Bearer '.$token],
+        'sslverify' => getSllVerifyQuotation(),
         'body'  =>['from'   => wpmelhorenvio_getFrom(),
             'to'        => wpmelhorenvio_getTo($package),
             'width'     => $pacote->width,
@@ -34,7 +35,7 @@ function wpmelhorenvio_getCotacao($package){
             'own_hand'  => $opcionais->MP,
             'insurance_value' => $seguro,
             'services'  => wpmelhorenvio_getSavedServices()
-        ],
+    ],
         'timeout'=>10);
 
 
@@ -165,6 +166,7 @@ function wpmelhorenvio_getPackage($package){
             'Authorization' =>  'Bearer '.$token
         ],
         'body'  => json_encode($body),
+        'sslverify' => getSllVerifyQuotation(),
         'timeout'=>10);
 
     $response = $client->post('https://www.melhorenvio.com.br/api/v2/me/shipment/calculate',$params);
@@ -218,3 +220,13 @@ function wpmelhorenvio_getValueInsurance($valor,$situacao){
     return $situacao ? $valor : 0;
 }
 
+function getSllVerifyQuotation() {
+    $response = json_decode(get_option('wpmelhorenvio_pluginconfig'));
+    if (!$response) {
+        return false;
+    }
+    if (!isset($response->SSL)) {
+        return false;
+    }
+    return $response->SSL;
+}

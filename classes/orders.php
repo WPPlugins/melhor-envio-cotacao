@@ -16,7 +16,6 @@ include_once plugin_dir_path(__FILE__).'tracking.php';
 
 function wpmelhorenvio_getJsonOrders(){
 
-
     $orders = wc_get_orders(['limit' => '200']);
     $dp    = is_null( null ) ? wc_get_price_decimals() : 2 ;
     $datas = array();
@@ -47,9 +46,7 @@ function wpmelhorenvio_getJsonOrders(){
         );
 
         // Add addresses.
-        // $data['shipping'] = $order->get_address( 'shipping' );
-
-
+        $data['shipping'] = $order->get_address( 'shipping' );
         // Add line items.
         if (!empty( $wcOrder->get_items())) {
             foreach ( $wcOrder->get_items() as $item_id => $item ) {
@@ -102,7 +99,7 @@ function wpmelhorenvio_getJsonOrders(){
 
         // Add shipping.
         foreach ( $wcOrder->get_shipping_methods() as $shipping_item_id => $shipping_item ) {
-            $shipping_line = array(
+            $shipping_line[] = array(
                 'id'           => $shipping_item_id,
                 'method_title' => $shipping_item['name'],
                 'method_id'    => $shipping_item['method_id'],
@@ -112,9 +109,12 @@ function wpmelhorenvio_getJsonOrders(){
             );
             $data['shipping_lines'][] = $shipping_line;
         }
+
         $data['cotacoes'] = json_decode(wpmelhorenvio_getCustomerCotacaoAPI($data));
+
         array_push($datas, $data);
     }
+
     return json_encode($datas);
 }
 
@@ -143,18 +143,27 @@ function wpmelhorenvio_getFinalCotacao(){
 }
 
 function wpmelhorenvio_getCustomerCotacaoAPI($order){
+
     $client = new WP_Http();
 
     $pacote = wpmelhorenvio_getPackageInternal($order);
+
     $cep_origin = wpmelhorenvio_getFrom();
+
     $token = get_option('wpmelhorenvio_token');
+
     $cep_destination = $order['shipping']['postcode'];
+
     $opcionais = wpmelhorenvio_getOptionals();
+
     $seguro = wpmelhorenvio_getValueInsurance($pacote->value,$opcionais->VD);
+
     $params = array(
         'headers'           =>  ['Content-Type'  => 'application/json',
             'Accept'        =>  'application/json',
-            'Authorization' =>  'Bearer '.$token],
+            'Authorization' =>  'Bearer '.$token
+        ],
+        'sslverify' => getSllVerify(),
         'body'  =>[
             'from'      => $cep_origin,
             'to'        => $cep_destination,
@@ -168,7 +177,9 @@ function wpmelhorenvio_getCustomerCotacaoAPI($order){
             'insurance_value' => $seguro
         ],
         'timeout'=>10);
+    
     $response = $client->get("https://www.melhorenvio.com.br/api/v2/calculator",$params);
+
     return is_array($response) ?  $response['body'] : [];
 }
 
@@ -226,6 +237,7 @@ function wpmelhorenvio_getPackageInternal($package){
             'Accept'        =>  'application/json',
             'Authorization' =>  'Bearer '.$token
         ],
+        'sslverify' => getSllVerify(),
         'body'  => json_encode($body),
         'timeout'=>10);
 
@@ -253,6 +265,7 @@ function wpmelhorenvio_ticketAcquirementAPI(){
             'Accept'        =>  'application/json',
             'Authorization' =>  'Bearer '.$token
         ],
+        'sslverify' => getSllVerify(),
         'body'  => $json_object,
         'timeout'=>10);
     $response = $client->post('https://www.melhorenvio.com.br/api/v2/me/cart',$params);
@@ -278,7 +291,7 @@ function wpmelhorenvio_payTicket(){
             'Accept'        =>  'application/json',
             'Authorization' =>  'Bearer '.$token
         ],
-        'body'  => $json_object,
+        'sslverify' => getSllVerify(),
         'timeout'=>10);
 
     $response = $client->post('https://www.melhorenvio.com.br/api/v2/me/shipment/checkout',$params);
@@ -304,6 +317,7 @@ function wpmelhorenvio_cancelTicketAPI(){
             'Authorization' =>  'Bearer '.$token
         ],
         'body'  => $json_object,
+        'sslverify' => getSllVerify(),
         'timeout'=>10);
     $response = $client->post('https://www.melhorenvio.com.br/api/v2/me/shipment/cancel',$params);
     return $response['body'];
@@ -441,6 +455,7 @@ function wpmelhorenvio_ticketPrintingAPI(){
             'Authorization' =>  'Bearer '.$token
         ],
         'body'  => $json_object,
+        'sslverify' => getSllVerify(),
         'timeout'=>10);
     $response = $client->post('https://www.melhorenvio.com.br/api/v2/me/shipment/preview?pretty',$params);
     return $response['body'];
@@ -466,6 +481,7 @@ function wpmelhorenvio_getTrackingAPI(){
             'Authorization' =>  'Bearer '.$token
         ],
         'body'  => $body,
+        'sslverify' => getSllVerify(),
         'timeout'=>10);
     $response = $client->post('https://www.melhorenvio.com.br/api/v2/me/shipment/tracking',$params);
     echo json_encode($response);
@@ -474,7 +490,12 @@ function wpmelhorenvio_getTrackingAPI(){
 
 function wpmelhorenvio_getBalanceAPI(){
     $token = get_option('wpmelhorenvio_token');
-    $params = array('headers'=>['Content-Type' => 'application/json','Accept'=>'application/json','Authorization' => 'Bearer '.$token]);
+    $params = array('headers'=>[
+        'Content-Type' => 'application/json',
+        'Accept'=>'application/json',
+        'Authorization' => 'Bearer '.$token],
+        'sslverify' => getSllVerify(),
+    );
     $client = new WP_Http();
     $response = $client->get('https://www.melhorenvio.com.br/api/v2/me/balance',$params);
     if( $response instanceof WP_Error){
@@ -486,7 +507,13 @@ function wpmelhorenvio_getBalanceAPI(){
 
 function wpmelhorenvio_getLimitsAPI(){
     $token = get_option('wpmelhorenvio_token');
-    $params = array('headers'=>['Content-Type' => 'application/json','Accept'=>'application/json','Authorization' => 'Bearer '.$token]);
+    $params = array('headers'=>[
+        'Content-Type' => 'application/json',
+        'Accept'=>'application/json',
+        'Authorization' => 'Bearer '.$token
+        ],'body'  => $json_object,
+        'sslverify' => getSllVerify()
+    );
     $client = new WP_Http();
     $response = $client->get('https://www.melhorenvio.com.br/api/v2/me/limits',$params);
     if( $response instanceof WP_Error){
@@ -579,6 +606,7 @@ function wpmelhorenvio_updateStatusTracking(){
                 'Accept'=>'application/json',
                 'Authorization' => 'Bearer '.$token
             ],
+            'sslverify' => getSllVerify(),
         'body' => json_encode($object)
     );
     $client = new WP_Http();
@@ -602,3 +630,17 @@ function wpmelhorenvio_updateStatusTracking(){
     }
 }
 
+function getSllVerify() {
+
+    $response = json_decode(get_option('wpmelhorenvio_pluginconfig'));
+    
+    if (!$response) {
+        return false;
+    }
+
+    if (!isset($response->SSL)) {
+        return false;
+    }
+
+    return $response->SSL;
+}

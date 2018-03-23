@@ -35,12 +35,13 @@
             //Optionals plugin configuration
             //As it isn't saved nor accessed just verified the existance of the variable I didn't filter.
             $optionals = new stdClass();
-            $optionals->CF = isset($_POST['CF'])? true : false;
-            $optionals->AR = isset($_POST['AR'])? true : false;
-            $optionals->MP = isset($_POST['MP'])? true : false;
-            $optionals->VD = isset($_POST['VD'])? true : false;
-            $optionals->MR = isset($_POST['MR'])? true : false;
-            $optionals->AA = isset($_POST['AA'])? true : false;
+            $optionals->CF  = isset($_POST['CF'])? true : false;
+            $optionals->AR  = isset($_POST['AR'])? true : false;
+            $optionals->MP  = isset($_POST['MP'])? true : false;
+            $optionals->VD  = isset($_POST['VD'])? true : false;
+            $optionals->MR  = isset($_POST['MR'])? true : false;
+            $optionals->AA  = isset($_POST['AA'])? true : false;
+            $optionals->SSL = isset($_POST['SSL'])? true : false;
 
             $optionals->DE = isset($_POST['DE'])? (int) wp_filter_nohtml_kses(sanitize_text_field($_POST['DE'])) : "";
             $optionals->PL = isset($_POST['PL'])? (float) wp_filter_nohtml_kses(sanitize_text_field($_POST['PL'])) : "";
@@ -194,6 +195,7 @@
                         $saved_optionals->MP = false;
                         $saved_optionals->AA = false;
                         $saved_optionals->VD = true;
+                        $saved_optionals->SSL = true;
                         $saved_optionals->DE = 0;
                         $saved_optionals->PL = 0;
                     }
@@ -220,6 +222,11 @@
                 <div>
                     <input type="checkbox" class="toggle" id="autocomplete_address" name="AA" <?= $saved_optionals->AA ? "checked" : "" ?>>
                     <label title="Usar autocomplete de endereço" for="autocomplete_address">Usar autocomplete de endereço</label>
+                </div>
+
+                 <div>
+                    <input type="checkbox" class="toggle" id="ssl_verify" name="SSL" <?= $saved_optionals->SSL ? "checked" : "" ?>>
+                    <label title="Usar verificação de SSl" for="ssl_verify">Usar verificação de SSl</label>
                 </div>
             </div>
 

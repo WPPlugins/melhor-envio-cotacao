@@ -141,6 +141,7 @@ function wpmelhorenvio_getCustomerCotacaoAPI($order){
         'headers'           =>  ['Content-Type'  => 'application/json',
             'Accept'        =>  'application/json',
             'Authorization' =>  'Bearer '.$token],
+        'sslverify' => getSllVerify(),
         'body'  =>[
             'from'      => $cep_origin,
             'to'        => $cep_destination,
@@ -193,6 +194,7 @@ function wpmelhorenvio_ticketAcquirementAPI(){
             'Authorization' =>  'Bearer '.$token
         ],
         'body'  => $json_object,
+        'sslverify' => getSllVerify(),
         'timeout'=>10);
     $response = $client->post('https://www.melhorenvio.com.br/api/v2/me/cart',$params);
     return $response['body'];
@@ -218,6 +220,7 @@ function wpmelhorenvio_payTicket(){
             'Authorization' =>  'Bearer '.$token
         ],
         'body'  => $json_object,
+        'sslverify' => getSllVerify(),
         'timeout'=>10);
 
     $response = $client->post('https://www.melhorenvio.com.br/api/v2/me/shipment/checkout',$params);
@@ -243,6 +246,7 @@ function wpmelhorenvio_cancelTicketAPI(){
             'Authorization' =>  'Bearer '.$token
         ],
         'body'  => $json_object,
+        'sslverify' => getSllVerify(),
         'timeout'=>10);
     $response = $client->post('https://www.melhorenvio.com.br/api/v2/me/shipment/cancel',$params);
     return $response['body'];
@@ -379,6 +383,7 @@ function wpmelhorenvio_ticketPrintingAPI(){
             'Authorization' =>  'Bearer '.$token
         ],
         'body'  => $json_object,
+        'sslverify' => getSllVerify(),
         'timeout'=>10);
     $response = $client->post('https://www.melhorenvio.com.br/api/v2/me/shipment/preview?pretty',$params);
     return $response['body'];
@@ -404,6 +409,7 @@ function wpmelhorenvio_getTrackingAPI(){
             'Authorization' =>  'Bearer '.$token
         ],
         'body'  => $body,
+        'sslverify' => getSllVerify(),
         'timeout'=>10);
     $response = $client->post('https://www.melhorenvio.com.br/api/v2/me/shipment/tracking',$params);
     echo json_encode($response);
@@ -412,7 +418,12 @@ function wpmelhorenvio_getTrackingAPI(){
 
 function wpmelhorenvio_getBalanceAPI(){
     $token = get_option('wpmelhorenvio_token');
-    $params = array('headers'=>['Content-Type' => 'application/json','Accept'=>'application/json','Authorization' => 'Bearer '.$token]);
+    $params = array('headers'=>[
+        'Content-Type' => 'application/json',
+        'Accept'=>'application/json',
+        'Authorization' => 'Bearer '.$token],
+        'sslverify' => getSllVerify()
+    );
     $client = new WP_Http();
     $response = $client->get('https://www.melhorenvio.com.br/api/v2/me/balance',$params);
     if( $response instanceof WP_Error){
@@ -424,7 +435,12 @@ function wpmelhorenvio_getBalanceAPI(){
 
 function wpmelhorenvio_getLimitsAPI(){
     $token = get_option('wpmelhorenvio_token');
-    $params = array('headers'=>['Content-Type' => 'application/json','Accept'=>'application/json','Authorization' => 'Bearer '.$token]);
+    $params = array('headers'=>[
+        'Content-Type' => 'application/json',
+        'Accept'=>'application/json',
+        'Authorization' => 'Bearer '.$token],
+        'sslverify' => getSllVerify()
+    );
     $client = new WP_Http();
     $response = $client->get('https://www.melhorenvio.com.br/api/v2/me/limits',$params);
     if( $response instanceof WP_Error){
@@ -518,6 +534,7 @@ function wpmelhorenvio_updateStatusTracking(){
                 'Accept'=>'application/json',
                 'Authorization' => 'Bearer '.$token
             ],
+        'sslverify' => getSllVerify(),
         'body' => json_encode($object)
     );
     $client = new WP_Http();
@@ -539,4 +556,19 @@ function wpmelhorenvio_updateStatusTracking(){
         }
         echo $response['body'];
     }
+}
+
+function getSllVerify() {
+
+    $response = json_decode(get_option('wpmelhorenvio_pluginconfig'));
+    
+    if (!$response) {
+        return false;
+    }
+
+    if (!isset($response->SSL)) {
+        return false;
+    }
+
+    return $response->SSL;
 }

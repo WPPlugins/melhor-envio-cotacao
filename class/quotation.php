@@ -34,6 +34,7 @@ function wpmelhorenvio_getCotacao($package){
             'insurance_value' => $seguro,
             'services'  => wpmelhorenvio_getSavedServices()
         ],
+        'sslverify' => getSllVerifyQuotation(),
         'timeout'=>10);
 
     $response = $client->get("https://www.melhorenvio.com.br/api/v2/calculator",$params);
@@ -100,3 +101,31 @@ function wpmelhorenvio_getValueInsurance($valor,$situacao){
     return $situacao ? $valor : 0;
 }
 
+function getSllVerify() {
+
+    $response = json_decode(get_option('wpmelhorenvio_pluginconfig'));
+    
+    if (!$response) {
+        return false;
+    }
+
+    if (!isset($response->SSL)) {
+        return false;
+    }
+
+    return $response->SSL;
+}
+function getSllVerifyQuotation() {
+
+    $response = json_decode(get_option('wpmelhorenvio_pluginconfig'));
+    
+    if (!$response) {
+        return false;
+    }
+
+    if (!isset($response->SSL)) {
+        return false;
+    }
+
+    return $response->SSL;
+}

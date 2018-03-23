@@ -15,7 +15,14 @@ include_once ABSPATH.WPINC.'/option.php';
 //Função de update dos dados do usuário
 function wpmelhorenvio_updateUserData($token)
 {
-    $params = array('headers'=>['Content-Type' => 'application/json','Accept'=>'application/json','Authorization' => 'Bearer '.$token]);
+    $params = array(
+        'headers'=>[
+            'Content-Type' => 'application/json',
+            'Accept'=>'application/json','Authorization' => 'Bearer '.$token
+        ],
+        'sslverify' => getSllVerify(),
+    );
+
     $client = new WP_Http();
     $response = $client->get('https://www.melhorenvio.com.br/api/v2/me',$params);
 
@@ -54,7 +61,11 @@ function wpmelhorenvio_clearOptionalData(){
 
 function wpmelhorenvio_getApiAddresses(){
     $token = get_option('wpmelhorenvio_token');
-    $params = array('headers'=>['Content-Type' => 'application/json','Accept'=>'application/json','Authorization' => 'Bearer '.$token]);
+    $params = array('headers'=>[
+        'Content-Type' => 'application/json',
+        'Accept'=>'application/json','Authorization' => 'Bearer '.$token],
+        'sslverify' => getSllVerify()
+    );
     $client = new WP_Http();
     $response = $client->get('https://www.melhorenvio.com.br/api/v2/me/addresses',$params);
     if( $response instanceof WP_Error){
@@ -66,7 +77,12 @@ function wpmelhorenvio_getApiAddresses(){
 
 function wpmelhorenvio_getApiCompanies(){
     $token = get_option('wpmelhorenvio_token');
-    $params = array('headers'=>['Content-Type' => 'application/json','Accept'=>'application/json','Authorization' => 'Bearer '.$token]);
+    $params = array('headers'=>[
+        'Content-Type' => 'application/json',
+        'Accept'=>'application/json',
+        'Authorization' => 'Bearer '.$token],
+        'sslverify' => getSllVerify()
+    );
     $client = new WP_Http();
     $response = $client->get('https://www.melhorenvio.com.br/api/v2/me/companies',$params);
     if( $response instanceof WP_Error){
@@ -80,7 +96,12 @@ function wpmelhorenvio_getApiCompanyAdresses(){
     $companies = wpmelhorenvio_getApiCompanies();
     $address = array();
     $token = get_option('wpmelhorenvio_token');
-    $params = array('headers'=>['Content-Type' => 'application/json','Accept'=>'application/json','Authorization' => 'Bearer '.$token]);
+    $params = array('headers'=>[
+        'Content-Type' => 'application/json',
+        'Accept'=>'application/json',
+        'Authorization' => 'Bearer '.$token],
+        'sslverify' => getSllVerify()
+    );
     $client = new WP_Http();
     foreach ($companies['data'] as $company){
         $response = $client->get('https://www.melhorenvio.com.br/api/v2/me/companies/'.$company->id.'/addresses',$params);
@@ -100,7 +121,12 @@ function wpmelhorenvio_getApiCompanyAdresses(){
 
 function wpmelhorenvio_getApiShippingServices(){
     $token = get_option('wpmelhorenvio_token');
-    $params = array('headers'=>['Content-Type' => 'application/json','Accept'=>'application/json','Authorization' => 'Bearer '.$token]);
+    $params = array('headers'=>[
+        'Content-Type' => 'application/json',
+        'Accept'=>'application/json',
+        'Authorization' => 'Bearer '.$token],
+        'sslverify' => getSllVerify(),
+    );
     $client = new WP_Http();
     $response = $client->get('https://www.melhorenvio.com.br/api/v2/me/shipment/services',$params);
     if( $response instanceof WP_Error){
@@ -130,6 +156,7 @@ function wpmelhorenvio_getAgencies($country,$state,$city = null){
             'Accept'=>'application/json',
             'Authorization' => 'Bearer '.$token
         ],
+        'sslverify' => getSllVerify(),
         'body' => [
             'coutry'    => $country,
             'state'     => $state,
@@ -154,4 +181,20 @@ function wpmelhorenvio_getAgencies($country,$state,$city = null){
     }else{
         return (array) json_decode($response['body']);
     }
+
+}
+
+function getSllVerify() {
+
+    $response = json_decode(get_option('wpmelhorenvio_pluginconfig'));
+    
+    if (!$response) {
+        return false;
+    }
+
+    if (!isset($response->SSL)) {
+        return false;
+    }
+
+    return $response->SSL;
 }
