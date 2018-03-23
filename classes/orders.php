@@ -18,8 +18,9 @@ function wpmelhorenvio_getJsonOrders(){
     $orders = wc_get_orders(['limit' => '200']);
     $dp    = is_null( null ) ? wc_get_price_decimals() : 2 ;
     $datas = array();
+
     foreach($orders as $order){
-        
+
         $wcOrder = new WC_Order($order->get_id());
     
         $data = array(
@@ -47,51 +48,53 @@ function wpmelhorenvio_getJsonOrders(){
         // $data['shipping'] = $order->get_address( 'shipping' );
         
         // Add line items.
-        foreach ( $order->get_items() as $item_id => $item ) {
-            $product      = $order->get_product_from_item( $item );
-            $product_id   = 0;
-            $variation_id = 0;
-            $product_sku  = null;
-            // Check if the product exists.
-            if ( is_object( $product ) ) {
-                $product_id   = $item->get_product_id();
-                $variation_id = $item->get_variation_id();
-                $product_sku  = $product->get_sku();
-                $product_height = $product->get_height();
-                $product_width = $product->get_width();
-                $product_length = $product->get_length();
-                $product_weight = $product->get_weight();
+        if (!empty( $wcOrder->get_items())) {
+            foreach ( $wcOrder->get_items() as $item_id => $item ) {
+                $product      = $wcOrder->get_product_from_item( $item );
+                $product_id   = 0;
+                $variation_id = 0;
+                $product_sku  = null;
+                // Check if the product exists.
+                if ( is_object( $product ) ) {
+                    $product_id   = $item->get_product_id();
+                    $variation_id = $item->get_variation_id();
+                    $product_sku  = $product->get_sku();
+                    $product_height = $product->get_height();
+                    $product_width = $product->get_width();
+                    $product_length = $product->get_length();
+                    $product_weight = $product->get_weight();
 
-            }
-            $item_meta = array();
-            $hideprefix = 'true' === false ? null : '_';
-            foreach ( $item->get_formatted_meta_data( $hideprefix, true ) as $meta_key => $formatted_meta ) {
-                $item_meta[] = array(
-                    'key'   => $formatted_meta->key,
-                    'label' => $formatted_meta->display_key,
-                    'value' => wc_clean( $formatted_meta->display_value ),
+                }
+                $item_meta = array();
+                $hideprefix = 'true' === false ? null : '_';
+                foreach ( $item->get_formatted_meta_data( $hideprefix, true ) as $meta_key => $formatted_meta ) {
+                    $item_meta[] = array(
+                        'key'   => $formatted_meta->key,
+                        'label' => $formatted_meta->display_key,
+                        'value' => wc_clean( $formatted_meta->display_value ),
+                    );
+                }
+                $line_item = array(
+                    'id'           => $item_id,
+                    'name'         => $item['name'],
+                    'sku'          => $product_sku,
+                    'product_id'   => (int) $product_id,
+                    'height'       =>  max($product_height , 0),
+                    'width'        =>  max($product_width,0),
+                    'length'       =>  max($product_length,0),
+                    'weight'       =>  max($product_weight,1),
+                    'variation_id' => (int) $variation_id,
+                    'quantity'     => wc_stock_amount( $item['qty'] ),
+                    'tax_class'    => ! empty( $item['tax_class'] ) ? $item['tax_class'] : '',
+                    'price'        => wc_format_decimal( $order->get_item_total( $item, false, false ), $dp ),
                 );
-            }
-            $line_item = array(
-                'id'           => $item_id,
-                'name'         => $item['name'],
-                'sku'          => $product_sku,
-                'product_id'   => (int) $product_id,
-                'height'       =>  max($product_height , 0),
-                'width'        =>  max($product_width,0),
-                'length'       =>  max($product_length,0),
-                'weight'       =>  max($product_weight,1),
-                'variation_id' => (int) $variation_id,
-                'quantity'     => wc_stock_amount( $item['qty'] ),
-                'tax_class'    => ! empty( $item['tax_class'] ) ? $item['tax_class'] : '',
-                'price'        => wc_format_decimal( $order->get_item_total( $item, false, false ), $dp ),
-            );
 
+            }
+            $data['line_items'][] = $line_item;
         }
-        $data['line_items'][] = $line_item;
 
         // Add shipping.
-        foreach ( $order->get_shipping_methods() as $shipping_item_id => $shipping_item ) {
+        foreach ( $wcOrder->get_shipping_methods() as $shipping_item_id => $shipping_item ) {
             $shipping_line = array(
                 'id'           => $shipping_item_id,
                 'method_title' => $shipping_item['name'],
@@ -543,3 +546,4 @@ function wpmelhorenvio_updateStatusTracking(){
         echo $response['body'];
     }
 }
+

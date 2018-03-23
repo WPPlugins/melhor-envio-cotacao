@@ -15,9 +15,14 @@ include_once ABSPATH.WPINC.'/option.php';
 //Função de update dos dados do usuário
 function wpmelhorenvio_updateUserData($token)
 {
-    $params = array('headers'=>['Content-Type' => 'application/json','Accept'=>'application/json','Authorization' => 'Bearer '.$token]);
+    $params = array('headers'=>['Content-Type' => 'application/json','Accept'=>'application/json','Authorization' => 'Bearer '.$token], 'sslverify' => false);
     $client = new WP_Http();
     $response = $client->get('https://www.melhorenvio.com.br/api/v2/me',$params);
+
+    if ($response instanceof WP_Error) {
+        var_dump($$response );
+    }
+
     if(! $response instanceof WP_Error){
         if($response['response']['code'] == "200"){
             wpmelhorenvio_updateOptionalData(json_decode($response['body']));
