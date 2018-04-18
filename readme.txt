@@ -50,19 +50,34 @@ Para habilitar a sua conta é necessário se cadastrar no site do Melhor Envio, 
 
 == Changelog ==
 
-= 1.1 =
+= 1.2.0 =
 
-* Função para salvar a cotação no checkout 
-* Filtro de pedidos no admin
-* Novos icones
-* Adição de modal para cadastrar dados do pedido
-* Correção frete selecionado no admin
+*Primeira versão pública
+*Cálculo de frete para o cliente final
+*Compra de envios
+*Pagamento de etiquetas
+*Impressão de etiquetas
 
-= 1.6 =
+= 1.2.0 =
 
-* Correção listagem de pedidos
+* Filtro de pedidos (Data e Status)
+* Inserçao de modal para atualização de documentos de pedidos
+* Correção de visualização de documentos 
+* Adição de novos icones no painel administrativo
+* validação de documentos ao gerar etiquetas
+* Seleção de frete selecionado pelo cliente no painel administrativo
+* Função para recalcular frete no painel administrativo
+* Integração das transportadoras pelo WooCommerce
+* Função para escolher quais transpotadoras usar pelo WooCommerce
+* Adição de tempo e taxa extra para cada transportadora
+* Opcionais individuais para cada transportadora
+* Editação de nomes de serviço das transportadoras
+* Cotação salva em banco de dados
+* Auto-complete de CNPJ nos pedidos no painel administrativo
+* Correção de valores declarado nas transportadoras
+* Filtro com Status customizados
+* Opção de inserir medidas padrão para as embalagens 
 
 == Notas de Atualização ==
 
 1.0.0 Versão de lançamento.
-

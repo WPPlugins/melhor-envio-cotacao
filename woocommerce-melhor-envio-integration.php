@@ -1,17 +1,11 @@
 <?php
-/**
- * Created by PhpStorm.
- * User: VHSoa
- * Date: 27/11/2017
- * Time: 09:28
- */
 
 /*
  *
 Plugin Name: Melhor Envio - Cotação
 Plugin URI:  http://www.melhorenvio.com.br/integracoes/woocommerce
 Description: Plugin que permite a cotação de fretes utilizando a API do Melhor Envio. Ainda é possível disponibilizar as informações da cotação de frete diretamente para o consumidor final.
-Version:     1.1.0
+Version:     1.2.0
 Author:      Melhor Envio
 Author URI:  https://melhorenvio.com.br/
 License:     GPL2
@@ -25,6 +19,14 @@ if( !class_exists('woocommerce-melhor-envio-integration')):
     register_activation_hook(__FILE__,'wpmelhorenvio_install');
 
     include_once plugin_dir_path(__FILE__).'includes/wpmeinstaller.php';
+    include_once plugin_dir_path(__FILE__).'classes/ME/packageQuotation.php';
+    include_once plugin_dir_path(__FILE__).'classes/ME/products.php';
+    include_once plugin_dir_path(__FILE__).'classes/services/JadlogPackage.php';
+    include_once plugin_dir_path(__FILE__).'classes/services/JadlogCom.php';
+    include_once plugin_dir_path(__FILE__).'classes/services/Jamef.php';
+    include_once plugin_dir_path(__FILE__).'classes/services/pac.php';
+    include_once plugin_dir_path(__FILE__).'classes/services/sedex.php';
+    include_once plugin_dir_path(__FILE__).'classes/services/config.php';
 
     class woocommercemelhorenviointegration
     {
@@ -35,6 +37,7 @@ if( !class_exists('woocommerce-melhor-envio-integration')):
                 add_action('plugins_loaded',array($this,'init'));
             }
         }
+
         public function init()
         {
 
@@ -54,6 +57,7 @@ if( !class_exists('woocommerce-melhor-envio-integration')):
                 $plugin = plugin_basename( __FILE__ );
                 add_filter( "plugin_action_links_$plugin", 'plugin_add_settings_link' );
 
+                //Criação de menus laterias
                 function wpmelhorenvio_addMenu(){
                     add_menu_page("Melhor Envio", "Melhor Envio", "administrator", "wpmelhorenvio_melhor-envio",null, plugin_dir_url( __FILE__ )."mo.png");
                     add_submenu_page("wpmelhorenvio_melhor-envio","Melhor Envio - Meus dados", "Meus dados", "administrator", "wpmelhorenvio_melhor-envio", "wpmelhorenvio_pedidos");
@@ -64,7 +68,7 @@ if( !class_exists('woocommerce-melhor-envio-integration')):
 
                 function wpmelhorenvio_cadastro(){
                     wp_enqueue_style('style', plugin_dir_url(__FILE__)."/assets/css/style.css");
-                    include_once plugin_dir_path(__FILE__).'classes/config.php';
+                    include_once plugin_dir_path(__FILE__).'classes/ME/config.php';
                     include_once plugin_dir_path(__FILE__).'views/apikey.php';
                 }
                 
@@ -73,7 +77,7 @@ if( !class_exists('woocommerce-melhor-envio-integration')):
                         wp_redirect(get_admin_url(get_current_blog_id(),"admin.php?page=wpmelhorenvio_melhor-envio-subscription"));
                     }
                     wp_enqueue_style('style', plugin_dir_url(__FILE__)."/assets/css/style.css");
-                    include_once plugin_dir_path(__FILE__).'classes/config.php';
+                    include_once plugin_dir_path(__FILE__).'classes/ME/config.php';
                     include_once plugin_dir_path(__FILE__).'views/address.php';
                 }
                 
@@ -82,7 +86,7 @@ if( !class_exists('woocommerce-melhor-envio-integration')):
                         wp_redirect(get_admin_url(get_current_blog_id(),"admin.php?page=wpmelhorenvio_melhor-envio-subscription"));
                     }
                     wp_enqueue_style('style', plugin_dir_url(__FILE__)."/assets/css/style.css");
-                    include_once plugin_dir_path(__FILE__).'classes/orders.php';
+                    include_once plugin_dir_path(__FILE__).'classes/ME/orders.php';
                     include_once plugin_dir_path(__FILE__).'views/pedidos.php';
                 }
 
@@ -91,22 +95,21 @@ if( !class_exists('woocommerce-melhor-envio-integration')):
                         wp_redirect(get_admin_url(get_current_blog_id(),"admin.php?page=wpmelhorenvio_melhor-envio-subscription"));
                     }
                     wp_enqueue_style('style', plugin_dir_url(__FILE__)."/assets/css/style.css");
-                    include_once plugin_dir_path(__FILE__).'classes/orders.php';
+                    include_once plugin_dir_path(__FILE__).'classes/ME/orders.php';
                     include_once plugin_dir_path(__FILE__).'views/dados.php';
                 }
-                include_once plugin_dir_path(__FILE__).'classes/shipping.php';
+                include_once plugin_dir_path(__FILE__).'classes/ME/shipping.php';
             }
 
             //Ajax Calls
-            include_once plugin_dir_path(__FILE__).'classes/orders.php';
+            include_once plugin_dir_path(__FILE__).'classes/ME/orders.php';
 
             add_action( 'wp_ajax_wpmelhorenvio_ajax_getTracking', 'wpmelhorenvio_ajax_getTracking' );
-                function wpmelhorenvio_ajax_getTracking(){
-                    check_ajax_referer('wpmelhorenvio_read','security');
-                    echo wpmelhorenvio_getCustomerCotacaoAPI();
-                    die();
-                }
-
+            function wpmelhorenvio_ajax_getTracking(){
+                check_ajax_referer('wpmelhorenvio_read','security');
+                echo wpmelhorenvio_getCustomerCotacaoAPI();
+                die();
+            }
 
             add_action( 'wp_ajax_wpmelhorenvio_ajax_getJsonOrders', 'wpmelhorenvio_ajax_getJsonOrders' );
             function wpmelhorenvio_ajax_getJsonOrders(){
@@ -253,7 +256,23 @@ if( !class_exists('woocommerce-melhor-envio-integration')):
                 echo wpmelhorenvio_updateInfoOrder($_POST);
                 die;
             }
-            
+
+            add_action('wp_ajax_wpmelhorenvio_ajax_update_quotation_order','wpmelhorenvio_ajax_update_quotation_order');
+            function wpmelhorenvio_ajax_update_quotation_order() {
+                check_ajax_referer('wpmelhorenvio_action','security');
+                echo wpmelhorenvio_updateQuotationOrder($_POST);
+                die;
+            }
+
+            function woocommerce_get_order_statuses() {
+                $order_statuses = get_terms( 'shop_order_status', array( 'hide_empty' => false ) );
+                $statuses = array();
+                foreach ( $order_statuses as $status ) {
+                    $statuses[ $status->slug ] = $status->name;
+                }
+                return $statuses;
+            }
+
             $wpmelhorenvio_pluginconfig = json_decode(get_option('wpmelhorenvio_pluginconfig'));
             if (isset($wpmelhorenvio_pluginconfig->AA) && $wpmelhorenvio_pluginconfig->AA == true) {
 
@@ -266,17 +285,9 @@ if( !class_exists('woocommerce-melhor-envio-integration')):
 
                     wp_enqueue_script( 'autocomplete-address-script', '/wp-content/plugins/' . $pluginInfoPath . '/assets/js/autocomplete-address-script.js', array( ), '', true );
                 }
-
             }
         }
-
-        /**
-         * Adiciona uma nova integração ao WooCommerce
-         */
-
-
     }
 
-    
     $WPMelhorEnvioIntegration = new woocommercemelhorenviointegration(__FILE__);
 endif;

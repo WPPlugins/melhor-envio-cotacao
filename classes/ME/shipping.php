@@ -21,7 +21,6 @@ if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', g
 
                 public function calculate_shipping($package = array())
                 {
-
                     include_once plugin_dir_path(__FILE__).'quotation.php';
                     $rates = wpmelhorenvio_getCotacao($package);
                     $optionals = wpmelhorenvio_getOptionals();
@@ -49,21 +48,10 @@ if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', g
             }
         }
     }
-    add_action( 'woocommerce_shipping_init', 'wpmelhorenvio_shipping');
+    add_action( 'woocommerce_shipping_init', 'wpmelhorenvio_shipping');  
     function wpmelhorenvio_add_shipping( $methods ) {
-        $methods['Wpmelhorenvio_Shipping_Method'] = 'wpmelhorenvio_Shipping_Method';
         return $methods;
     }
 
     add_filter('woocommerce_shipping_methods', 'wpmelhorenvio_add_shipping');
-
-    //Filtro criado por um usuário do Plugin para os nomes das transportadoras. Verificar funcionamento.
-    // add_filter('wpmelhorenvio_rate_label', function($label, $company_name, $name, $delivery_time){
-    //     return $label;
-    // }, 10, 4);
-
-
-
 }
-
-?>
