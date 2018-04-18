@@ -35,6 +35,7 @@ if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', g
                                     $rate = array(
                                         'id'       => "wpmelhorenvio_".$rating->company->name."_".$rating->name,
                                         'label'    => $rating->company->name." ".$rating->name.$label,
+                                        //'label'    => apply_filters('wpmelhorenvio_rate_label', $label, $rating->company->name, $rating->name, $rating->delivery_time),
                                         'cost'     => $rating->price,
                                         'calc_tax' => 'per_item'
                                     );
@@ -55,6 +56,12 @@ if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', g
     }
 
     add_filter('woocommerce_shipping_methods', 'wpmelhorenvio_add_shipping');
+
+    //Filtro criado por um usuário do Plugin para os nomes das transportadoras. Verificar funcionamento.
+    // add_filter('wpmelhorenvio_rate_label', function($label, $company_name, $name, $delivery_time){
+    //     return $label;
+    // }, 10, 4);
+
 
 
 }

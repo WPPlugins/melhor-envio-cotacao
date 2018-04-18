@@ -50,26 +50,19 @@ Para habilitar a sua conta é necessário se cadastrar no site do Melhor Envio, 
 
 == Changelog ==
 
-= 1.0 =
+= 1.1 =
 
-*Primeira versão pública
-*Cálculo de frete para o cliente final
-*Compra de envios
-*Pagamento de etiquetas
-*Impressão de etiquetas
+* Função para salvar a cotação no checkout 
+* Filtro de pedidos no admin
+* Novos icones
+* Adição de modal para cadastrar dados do pedido
+* Correção frete selecionado no admin
 
-= 1.0.6 =
+= 1.6 =
 
 * Correção listagem de pedidos
 
 == Notas de Atualização ==
 
-
-= 1.0.11 =
-
-* Correção de calculo frete para pedidos com mais de um produto
-* Opção de Desabilitar SSL nas requesições
-
-== Notas de Atualização ==
-
 1.0.0 Versão de lançamento.
+

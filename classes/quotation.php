@@ -120,19 +120,23 @@ function wpmelhorenvio_getPackage($package){
     $products = [];
     foreach ($package['contents'] as $item){
 
-        $weight = $weight + wc_get_product($item['product_id'])->get_weight()  * $item['quantity'];
         $valor = wc_get_product($item['product_id'])->get_price() * $item['quantity'];
 
+        $weightProd = 1;
+        if (wc_get_product($item['product_id'])->get_weight() > 0) {
+            $weightProd = wc_get_product($item['product_id'])->get_weight();
+        }
+
+        $weight = $weight + $weightProd  * $item['quantity'];
         $products[] = [
             "id"       => $item['product_id'], 
-            "weight"   =>  wc_get_product($item['product_id'])->get_weight(), 
-            "width"    =>  wc_get_product($item['product_id'])->get_width(), 
+            "weight"   => $weightProd, 
+            "width"    => wc_get_product($item['product_id'])->get_width(), 
             "height"   => wc_get_product($item['product_id'])->get_height(), 
             "length"   => wc_get_product($item['product_id'])->get_length(),
             "quantity" => $item['quantity'], 
             "insurance_value" => wc_get_product($item['product_id'])->get_price() * $item['quantity']
         ];
-
     }
 
     $token = get_option('wpmelhorenvio_token');
@@ -151,7 +155,7 @@ function wpmelhorenvio_getPackage($package){
         ],
         'products' => $products,
         'options' => [
-            "insurance_value" => 20.50,
+            "insurance_value" => 0,
             "receipt"         => false, 
             "own_hand"        => false, 
             "collect"         => false 

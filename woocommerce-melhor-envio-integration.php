@@ -11,7 +11,7 @@
 Plugin Name: Melhor Envio - Cotação
 Plugin URI:  http://www.melhorenvio.com.br/integracoes/woocommerce
 Description: Plugin que permite a cotação de fretes utilizando a API do Melhor Envio. Ainda é possível disponibilizar as informações da cotação de frete diretamente para o consumidor final.
-Version:     1.0.11
+Version:     1.1.0
 Author:      Melhor Envio
 Author URI:  https://melhorenvio.com.br/
 License:     GPL2
@@ -37,6 +37,7 @@ if( !class_exists('woocommerce-melhor-envio-integration')):
         }
         public function init()
         {
+
             if(class_exists('WC_Integration') && class_exists('Extra_Checkout_Fields_For_Brazil')){
 
                 //Arquivo necessário para o funcionamento do plugin
@@ -55,7 +56,8 @@ if( !class_exists('woocommerce-melhor-envio-integration')):
 
                 function wpmelhorenvio_addMenu(){
                     add_menu_page("Melhor Envio", "Melhor Envio", "administrator", "wpmelhorenvio_melhor-envio",null, plugin_dir_url( __FILE__ )."mo.png");
-                    add_submenu_page("wpmelhorenvio_melhor-envio","Melhor Envio - Pedidos", "Pedidos", "administrator", "wpmelhorenvio_melhor-envio", "wpmelhorenvio_pedidos");
+                    add_submenu_page("wpmelhorenvio_melhor-envio","Melhor Envio - Meus dados", "Meus dados", "administrator", "wpmelhorenvio_melhor-envio", "wpmelhorenvio_pedidos");
+                    add_submenu_page("wpmelhorenvio_melhor-envio","Melhor Envio - Pedidos", "Pedidos", "administrator", "wpmelhorenvio_melhor-envio-dados", "wpmelhorenvio_dados");
                     add_submenu_page("wpmelhorenvio_melhor-envio","Melhor Envio - Configurações do Plugin", "Configurações", "administrator", "wpmelhorenvio_melhor-envio-config", "wpmelhorenvio_config");
                     add_submenu_page("wpmelhorenvio_melhor-envio","Melhor Envio - Configurações da Conta", "Sua Conta Melhor Envio", "administrator", "wpmelhorenvio_melhor-envio-subscription", "wpmelhorenvio_cadastro");
                 }
@@ -82,6 +84,15 @@ if( !class_exists('woocommerce-melhor-envio-integration')):
                     wp_enqueue_style('style', plugin_dir_url(__FILE__)."/assets/css/style.css");
                     include_once plugin_dir_path(__FILE__).'classes/orders.php';
                     include_once plugin_dir_path(__FILE__).'views/pedidos.php';
+                }
+
+                function wpmelhorenvio_dados(){
+                    if( get_option("wpmelhorenvio_token") == null){
+                        wp_redirect(get_admin_url(get_current_blog_id(),"admin.php?page=wpmelhorenvio_melhor-envio-subscription"));
+                    }
+                    wp_enqueue_style('style', plugin_dir_url(__FILE__)."/assets/css/style.css");
+                    include_once plugin_dir_path(__FILE__).'classes/orders.php';
+                    include_once plugin_dir_path(__FILE__).'views/dados.php';
                 }
                 include_once plugin_dir_path(__FILE__).'classes/shipping.php';
             }
@@ -231,7 +242,18 @@ if( !class_exists('woocommerce-melhor-envio-integration')):
                 die();
             }
 
+            add_action( 'woocommerce_order_status_changed', 'wpmelhorenvio_ajax_checkout_cart', 20, 0);
+            function wpmelhorenvio_ajax_checkout_cart() {
+                addOrUpdateQuotation();
+            }
 
+            add_action('wp_ajax_wpmelhorenvio_ajax_updateInfoOrder','wpmelhorenvio_ajax_update_info_order');
+            function wpmelhorenvio_ajax_update_info_order() {
+                check_ajax_referer('wpmelhorenvio_action','security');
+                echo wpmelhorenvio_updateInfoOrder($_POST);
+                die;
+            }
+            
             $wpmelhorenvio_pluginconfig = json_decode(get_option('wpmelhorenvio_pluginconfig'));
             if (isset($wpmelhorenvio_pluginconfig->AA) && $wpmelhorenvio_pluginconfig->AA == true) {
 
@@ -254,5 +276,7 @@ if( !class_exists('woocommerce-melhor-envio-integration')):
 
 
     }
+
+    
     $WPMelhorEnvioIntegration = new woocommercemelhorenviointegration(__FILE__);
 endif;

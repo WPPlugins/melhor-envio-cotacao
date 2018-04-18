@@ -14,9 +14,11 @@ include_once WC_ABSPATH.'/includes/wc-order-functions.php';
 include_once plugin_dir_path(__FILE__).'quotation.php';
 include_once plugin_dir_path(__FILE__).'tracking.php';
 
-function wpmelhorenvio_getJsonOrders(){
+function wpmelhorenvio_getJsonOrders() {
+   
+    $args = wpmelhorenvio_mountArgsGetOrders($_POST);
 
-    $orders = wc_get_orders(['limit' => '200']);
+    $orders = wc_get_orders($args);
     $dp    = is_null( null ) ? wc_get_price_decimals() : 2 ;
     $datas = array();
 
@@ -107,15 +109,72 @@ function wpmelhorenvio_getJsonOrders(){
                 'total_tax'    => wc_format_decimal( '', $dp ),
                 'taxes'        => array(),
             );
-            $data['shipping_lines'][] = $shipping_line;
+            $data['shipping_lines'][] = $shipping_line; 
         }
 
+        // Aqui pega a cotação na listagem de pedidos do admin.
         $data['cotacoes'] = json_decode(wpmelhorenvio_getCustomerCotacaoAPI($data));
+        
+        // Aqui adiciona os documentos (NF, chave NF, IE, CNPJ/CPF)
+        $data['docs'] = wpmelhorenvio_getDocsOrder($order->get_id());
 
+        // Aqui pega o nome da Loja para colocar no pedido
+        $data['shop_name'] = get_option('blogname');
+        
+        // Aqui pega informações do agencia para colocar no pedido
+        $data['agency'] = json_decode(str_replace("\\" ,"", get_option('wpmelhorenvio_address')));
+        
         array_push($datas, $data);
     }
-
+ 
     return json_encode($datas);
+}
+
+function wpmelhorenvio_mountArgsGetOrders($data) {
+    
+    $args['limit'] = 200;
+
+    $statusWc = [
+        'on-hold',
+        'completed',
+        'cancelled',
+        'refunded',
+        'failed'
+    ];
+
+    if (in_array($data['status'], $statusWc)) {
+        $args['status'] = $data['status'];
+    }
+
+    if (isset($data['time'])) {
+        $args['date_after'] = wpmelhorenvio_getDateInPast($data['time']);
+    }
+
+    return $args;
+}
+
+function wpmelhorenvio_getDateInPast($time) {
+
+    if ($time == 'day') {
+        return date('Y-m-d');
+    }
+
+    if ($time == 'week') {
+        $date = new DateTime('-1 week');    
+        return  $date->format('Y-m-d');
+    }
+
+    if ($time == 'month') {
+        $date = new DateTime('-1 month');    
+        return  $date->format('Y-m-d');
+    }
+
+    if ($time == 'year') {
+        $date = new DateTime('-1 year');    
+        return  $date->format('Y-m-d');
+    }
+
+    return 2010-10-10;
 }
 
 function wpmelhorenvio_buyShipment(){
@@ -124,7 +183,6 @@ function wpmelhorenvio_buyShipment(){
     if( isset($_POST['agency'])){
         $shipment->agency = (int) sanitize_text_field($_POST['agency']);
     }
-
 
     $shipment->service = (int) sanitize_text_field($_POST['service_id']);
     $shipment->from = wpmelhorenvio_getObjectFrom(); //semi-ok
@@ -142,8 +200,30 @@ function wpmelhorenvio_getFinalCotacao(){
     echo wpmelhorenvio_getCustomerCotacaoAPI($order);
 }
 
+function wpmelhorenvio_getDocsOrder($order_id) {
+
+    $docs = get_post_meta($order_id, 'wpme_info_order_docs');
+
+    if (!isset($docs[0])) {
+        return [
+            'key_nf' => '',
+            'nf' => '',
+            'ie' => '',
+            'cnpj' => ''
+        ];
+    }
+
+    return $docs[0];
+}
+
 function wpmelhorenvio_getCustomerCotacaoAPI($order){
 
+    $quotation = get_post_meta($order['id'], 'quotation_estimate');
+
+    if (!empty($quotation)) {  
+        return $quotation[0];
+    }
+    
     $client = new WP_Http();
 
     $pacote = wpmelhorenvio_getPackageInternal($order);
@@ -180,24 +260,62 @@ function wpmelhorenvio_getCustomerCotacaoAPI($order){
     
     $response = $client->get("https://www.melhorenvio.com.br/api/v2/calculator",$params);
 
+    add_post_meta($order['id'], 'quotation_estimate', wpmelhorenvio_normalizeData($response['body']));
+
     return is_array($response) ?  $response['body'] : [];
+}
+
+function wpmelhorenvio_normalizeData($data) {
+
+    global $woocommerce;
+   
+    $chose = explode('_', $woocommerce->session->chosen_shipping_methods[0]);
+    $chose = end($chose);
+
+    if ($chose == 'Rodoviário') {
+        $chose = 'Jamef';
+    }
+
+    $arrQuotation = json_decode($data);
+    
+    foreach (json_decode($data) as $index => $item) {
+
+        if ($chose == 'Jamef' && $item->name == 'Rodoviário') {
+            $arrQuotation[$index]->selected = true;
+            $arrQuotation[$index]->name = 'Rodoviario';
+        }
+
+        if ($item->name == $chose) {
+            $arrQuotation[$index]->selected = true;
+        }
+    }
+
+    return json_encode($arrQuotation);
 }
 
 function wpmelhorenvio_getPackageInternal($package){
 
     $weight =0;
     $valor =0;
+    $weightTotal =0;
     $pacote = new stdClass();
 
     $products = [];
     foreach ($package['line_items'] as $item){
 
-        $weight = $weight + wc_get_product($item['product_id'])->get_weight()  * $item['quantity'];
+        $weightProd = 1;
+        if (wc_get_product($item['product_id'])->get_weight() > 0) {
+            $weightProd = wc_get_product($item['product_id'])->get_weight();
+        }
+
+        $weightTotal = $weightTotal + $weightProd;
+
+        $weight = $weight + $weightProd  * $item['quantity'];
         $valor = wc_get_product($item['product_id'])->get_price() * $item['quantity'];
 
         $products[] = [
             "id"       => $item['product_id'], 
-            "weight"   =>  wc_get_product($item['product_id'])->get_weight(), 
+            "weight"   =>  $weightProd,
             "width"    =>  wc_get_product($item['product_id'])->get_width(), 
             "height"   => wc_get_product($item['product_id'])->get_height(), 
             "length"   => wc_get_product($item['product_id'])->get_length(),
@@ -223,7 +341,7 @@ function wpmelhorenvio_getPackageInternal($package){
         ],
         'products' => $products,
         'options' => [
-            "insurance_value" => 20.50,
+            "insurance_value" => 0,
             "receipt"         => false, 
             "own_hand"        => false, 
             "collect"         => false 
@@ -244,11 +362,10 @@ function wpmelhorenvio_getPackageInternal($package){
     $response = $client->post('https://www.melhorenvio.com.br/api/v2/me/shipment/calculate',$params);
     $resposta = json_decode($response['body']);
 
-    $side   =  ceil(pow($volume,1/3));
     $pacote->width  = $resposta[0]->packages[0]->dimensions->width >= 12  ? $resposta[0]->packages[0]->dimensions->width : 12;
     $pacote->height = $resposta[0]->packages[0]->dimensions->height >= 4   ? $resposta[0]->packages[0]->dimensions->height : 4;
     $pacote->length = $resposta[0]->packages[0]->dimensions->length >= 17  ? $resposta[0]->packages[0]->dimensions->length : 17;
-    $pacote->weight = $weight;
+    $pacote->weight = $weightTotal;
     $pacote->value = $valor;
 
     return $pacote;
@@ -283,7 +400,7 @@ function wpmelhorenvio_payTicket(){
         $object->gateway =  sanitize_key($_POST['gateway']);
     }
 
-//  $object->redirect   = $_POST['redirect'];
+
     $json_object = json_encode($object);
     $params = array(
         'headers'           =>  [
@@ -431,7 +548,6 @@ function wpmelhorenvio_updateTrackingData(){
 function wpmelhorenvio_getTrackingsData(){
     $order_id = sanitize_key($_POST['order_id']);
     echo json_encode(wpmelhorenvio_data_getTracking($order_id));
-//    var_dump(wpmelhorenvio_data_getTracking($order_id));
 }
 
 function wpmelhorenvio_ticketPrintingAPI(){
@@ -586,6 +702,154 @@ function wpmelhorenvio_makeItemDeclaration(){
         array_push($items, $item);
     }
     return $items;
+}
+
+function addOrUpdateQuotation() {
+
+    global $woocommerce;
+
+    $companiesServices = getIdServices();
+
+    $data = calculateQuotationCart();
+
+    if (!isset($woocommerce->session->order_awaiting_payment) || $woocommerce->session->order_awaiting_payment == NULL) {
+        return false;
+    }
+
+    $post_meta = get_post_meta($woocommerce->session->order_awaiting_payment, 'quotation_estimate');
+
+    if (!empty($post_meta)) {
+        update_post_meta($woocommerce->session->order_awaiting_payment, 'quotation_estimate', wpmelhorenvio_normalizeData($data));
+    } else {
+        add_post_meta($woocommerce->session->order_awaiting_payment, 'quotation_estimate', wpmelhorenvio_normalizeData($data));
+    }
+}   
+    
+function getIdServices() {
+
+    $client = new WP_Http();
+    $companies = $client->get('https://www.melhorenvio.com.br/api/v2/me/shipment/companies?pretty');
+    
+    $companiesApi = json_decode($companies['body']);
+    $companiesServices = [];
+    foreach ($companiesApi as $item) {
+        foreach ($item->services as $service) {
+            if ($service->name == 'Rodoviário') {
+                $companiesServices[$service->id] = 'Jamef';
+            } else  {
+                $companiesServices[$service->id] = $service->name;
+            }
+        }
+    }
+
+    return $companiesServices;
+}
+
+function calculateQuotationCart() {
+
+    global $woocommerce;
+
+    $cep_destination = str_replace('-', '', $woocommerce->customer->shipping['postcode']);
+    $cep_origin = wpmelhorenvio_getFrom();
+
+    $response = getProductsInCart();
+
+    $token = get_option('wpmelhorenvio_token');
+    $client = new WP_Http();
+
+    $body = [
+        "from" => [
+            "postal_code" => $cep_origin,
+        ],
+        'to' => [
+            'postal_code' => $cep_destination,
+        ],
+        'products' => $response['products'],
+        'options' => [
+            "insurance_value" => $response['valor'],
+            "receipt"         => false, 
+            "own_hand"        => false, 
+            "collect"         => false 
+        ],
+        "services" => "1,2,3,4,7" 
+    ];
+
+    $params = array(
+        'headers'           =>  [
+            'Content-Type'  => 'application/json',
+            'Accept'        =>  'application/json',
+            'Authorization' =>  'Bearer '.$token
+        ],
+        'body'  => json_encode($body),
+        'sslverify' => getSllVerifyQuotation(),
+        'timeout'=>10);
+
+    $response = $client->post('https://www.melhorenvio.com.br/api/v2/me/shipment/calculate',$params);
+
+    return $response['body'];
+
+}
+
+function getProductsInCart() {
+
+    global $woocommerce;
+
+    $response  = [];
+
+    $items = $woocommerce->cart->get_cart();
+
+    $weight =0;
+    $valor =0;
+    $pacote = new stdClass();
+    $total = 0;
+
+    $products = [];
+    foreach($items as $key => $item) { 
+
+        $weightProd = 1;
+        if (wc_get_product($item['product_id'])->get_weight() > 0) {
+            $weightProd = wc_get_product($item['product_id'])->get_weight();
+        }
+
+        $weight = $weightProd * $item['quantity'];
+        $valor = floatval(wc_get_product($item['product_id'])->get_price() * $item['quantity']);
+
+        $total = $total + $valor;
+
+        $products[] = [
+            "id"       => $item['product_id'], 
+            "weight"   =>  $weightProd, 
+            "width"    =>  wc_get_product($item['product_id'])->get_width(), 
+            "height"   => wc_get_product($item['product_id'])->get_height(), 
+            "length"   => wc_get_product($item['product_id'])->get_length(),
+            "quantity" => $item['quantity'], 
+            "insurance_value" => wc_get_product($item['product_id'])->get_price() * $item['quantity']
+        ];
+    } 
+
+    return  [
+        'products' => $products,
+        'weight'   => $weight,
+        'valor'    => $total
+    ];
+}
+
+function wpmelhorenvio_updateInfoOrder($data) {
+
+    $id = $data['id'];
+
+    unset($data['action']);
+    unset($data['security']);
+
+    $info = get_post_meta($data['id'], 'wpme_info_order_docs');
+
+    if (empty($info)) {
+        add_post_meta($data['id'], 'wpme_info_order_docs', $data);
+    } else {
+        update_post_meta($data['id'], 'wpme_info_order_docs', $data);
+    }
+
+    return json_encode($data);
 }
 
 function wpmelhorenvio_updateStatusTracking(){
