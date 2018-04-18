@@ -20,8 +20,6 @@ function wpmelhorenvio_getJsonOrders() {
 
     $orders = wc_get_orders($args);
 
-    
-
     $dp    = is_null( null ) ? wc_get_price_decimals() : 2 ;
     $datas = array();
     
@@ -145,11 +143,11 @@ function wpmelhorenvio_buyShipment(){
 
 }
 
-// function wpmelhorenvio_getFinalCotacao(){
-//     $pedido_id = sanitize_key($_POST['pedido_id']);
-//     $order = wc_get_order($pedido_id);
-//     echo wpmelhorenvio_getCustomerCotacaoAPI($order);
-// }
+function microtime_float()
+{
+    list($usec, $sec) = explode(" ", microtime());
+    return ((float)$usec + (float)$sec);
+}
 
 function wpmelhorenvio_normalizeData($data) {
 

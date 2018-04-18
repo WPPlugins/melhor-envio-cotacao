@@ -50,7 +50,7 @@ Para habilitar a sua conta é necessário se cadastrar no site do Melhor Envio, 
 
 == Changelog ==
 
-= 1.2.0 =
+= 1.2.1 =
 
 *Primeira versão pública
 *Cálculo de frete para o cliente final
@@ -77,6 +77,7 @@ Para habilitar a sua conta é necessário se cadastrar no site do Melhor Envio, 
 * Correção de valores declarado nas transportadoras
 * Filtro com Status customizados
 * Opção de inserir medidas padrão para as embalagens 
+* correção erro visualização de saldo ao pagar 
 
 == Notas de Atualização ==
 

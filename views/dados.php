@@ -253,7 +253,7 @@ if ( ! defined( 'ABSPATH' ) ) {
                             <template v-else><p>--</p></template>
                         </td>
                         <td>
-                            <template v-if="pedido.status != 'cart'">
+                            <template v-if="pedido.status != 'cart' && pedido.status != 'paid'">
                                 <a href="javascript;" class="btnTable comprar" @click.prevent="toogleFormModal(i)" >
                                     <img alt="Editar informações" title="Editar informações" src="<?=plugins_url("assets/img/editar.svg",__DIR__ )?>" />
                                 </a>
@@ -550,6 +550,7 @@ if ( ! defined( 'ABSPATH' ) ) {
             this.verifyTracking();
             this.getOrders();
             this.pedidos_page = this.perPage();
+            this.getBalance();
         },
 
         computed:{
@@ -997,8 +998,8 @@ if ( ! defined( 'ABSPATH' ) ) {
                     resposta = JSON.parse(response)
                     if(typeof resposta.error !== 'undefined'){
                         vm.payment_tracking_codes = [];
-                        vm.message.title="Pagamento não efeituado";
-                        vm.message.message=resposta.error;
+                        vm.message.title="Pagamento não efetuado";
+                        vm.message.message=resposta.error
                         vm.message.type = 'error';
                         vm.message.show_message = true;
                     }else{
