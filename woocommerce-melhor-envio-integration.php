@@ -5,7 +5,7 @@
 Plugin Name: Melhor Envio - Cotação
 Plugin URI:  http://www.melhorenvio.com.br/integracoes/woocommerce
 Description: Plugin que permite a cotação de fretes utilizando a API do Melhor Envio. Ainda é possível disponibilizar as informações da cotação de frete diretamente para o consumidor final.
-Version:     1.2.1
+Version:     1.2.3
 Author:      Melhor Envio
 Author URI:  https://melhorenvio.com.br/
 License:     GPL2
@@ -21,6 +21,7 @@ if( !class_exists('woocommerce-melhor-envio-integration')):
     include_once plugin_dir_path(__FILE__).'includes/wpmeinstaller.php';
     include_once plugin_dir_path(__FILE__).'classes/ME/packageQuotation.php';
     include_once plugin_dir_path(__FILE__).'classes/ME/products.php';
+    include_once plugin_dir_path(__FILE__).'classes/ME/error.php';
     include_once plugin_dir_path(__FILE__).'classes/services/JadlogPackage.php';
     include_once plugin_dir_path(__FILE__).'classes/services/JadlogCom.php';
     include_once plugin_dir_path(__FILE__).'classes/services/Jamef.php';

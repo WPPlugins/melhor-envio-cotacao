@@ -2,6 +2,10 @@
 
 function wpmelhorenviopackage_getPackageInternal($package = [], $service, $ar = false, $mp = false){
 
+    if (!isset($package['destination']['postcode']) || empty($package['destination']['postcode'])) {
+        return null;
+    }
+
     global $woocommerce;
     $items = $woocommerce->cart->get_cart();
 
@@ -45,6 +49,10 @@ function wpmelhorenviopackage_getPackageInternal($package = [], $service, $ar = 
     if (!is_wp_error($response)) {
         if ($response['response']['code'] == 200) {
             $resposta = json_decode($response['body']);
+            if($resposta->error) {
+                insertLogErrorMelhorEnvio($resposta);
+                return null;
+            }
             return $resposta;
         }
     }

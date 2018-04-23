@@ -252,6 +252,10 @@ function contactStringCodesServices($shipments) {
 
 function wpmelhorenviopackage_getPackageApi($data){
 
+    if (!isset($data['to']) || empty($data['to'])) {
+        return null;
+    }
+
     $token = get_option('wpmelhorenvio_token');
     $client = new WP_Http();
 
