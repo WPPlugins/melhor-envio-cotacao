@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 include_once WC_ABSPATH.'/includes/wc-order-functions.php';
-include_once plugin_dir_path(__FILE__).'packages.php';
+// include_once plugin_dir_path(__FILE__).'packages.php';
 
 function wpmelhorenvio_getQuotation($order_id) {
 

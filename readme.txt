@@ -50,10 +50,9 @@ Para habilitar a sua conta é necessário se cadastrar no site do Melhor Envio, 
 
 == Changelog ==
 
-= 1.2.3 =
+= 1.2.4 =
 
-* Logs de errors de transportadoras
-* Fix error CEP destino ausente
+* Soluçao para calcular o frete na tela do produto
 
 == Notas de Atualização ==
 
