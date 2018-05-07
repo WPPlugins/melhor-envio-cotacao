@@ -5,39 +5,40 @@ function wpmelhorenviopackage_getPackageInternal($package = [], $service, $ar = 
     if (!isset($package['destination']['postcode']) || empty($package['destination']['postcode']) ) {
         return null;
     }
-
+    
     global $woocommerce;
-    $items = $woocommerce->cart->get_cart();
-
-    $pacote = new stdClass();
 
     $token = get_option('wpmelhorenvio_token');
     $client = new WP_Http();
+    $products = [];
+    $valorTotal = 0;
+    $qtsCart = wpmelhorenvio_getQuantityProductsInCart();
+    $packageDefault = wpmelhorenvio_getPackageDefault();
 
-    $result = wpmelhorenvio_getProducts($items);
+    foreach ($package['contents'] as $item_id => $item) {
 
-    if (empty($items)) {
+        $_product = $item['data'];
 
-        $_product = wc_get_product(get_the_ID());
+        $quantity = 1;
+        if (!empty($qtsCart) && array_key_exists($_product->get_id(), $qtsCart)) {
+           $quantity = $qtsCart[$_product->get_id()];
+        }
 
-        if (!$_product) { return null; }
+        $price = round(($_product->get_price() * $quantity), 2);
 
-        $result = [
-            'products' => [
-                'id'     => get_the_ID(),
-                'weight' => $_product->get_weight(),
-                'width'  => $_product->get_width(),
-                'height' => $_product->get_height(),
-                'length' => $_product->get_length(),
-                'quantity' => 1,
-                'insurance_value' => $_product->get_price()
-
-            ],
-            'valor_total' => $_product->get_price(),
-            'weight'      => $_product->get_weight()
+        $products[] = [
+            'id'       => $_product->get_id(),
+            'weight'   => !empty($_product->get_weight()) ? $_product->get_weight() : $packageDefault['weight'],
+            'width'    => !empty($_product->get_width()) ? $_product->get_width() : $packageDefault['width'],
+            'height'   => !empty($_product->get_height()) ? $_product->get_height() : $packageDefault['height'],
+            'length'   => !empty($_product->get_length()) ? $_product->get_length() : $packageDefault['length'],
+            'quantity'  => $quantity,
+            'insurance_value' => $_product->get_price()
         ];
+
+        $valorTotal = $valorTotal + $price;
     }
-    
+
     $address = str_replace("\\" ,"", get_option('wpmelhorenvio_address'));
     
     $body = [
@@ -45,11 +46,12 @@ function wpmelhorenviopackage_getPackageInternal($package = [], $service, $ar = 
             "postal_code" => json_decode($address)->postal_code
         ],
         'to' => [
-            'postal_code' => $package['destination']['postcode']
+            // 'postal_code' => $package['destination']['postcode']
+            'postal_code' => $woocommerce->customer->get_shipping_postcode()
         ],
-        'products' => $result['products'],
+        'products' => $products,
         'options' => [
-            "insurance_value" => $result['valor_total'],
+            "insurance_value" => $valorTotal,
             "receipt"         => $ar, 
             "own_hand"        => $mp, 
             "collect"         => false 
@@ -63,7 +65,6 @@ function wpmelhorenviopackage_getPackageInternal($package = [], $service, $ar = 
             'Accept'        =>  'application/json',
             'Authorization' =>  'Bearer '.$token
         ],
-        'sslverify' => getSllVerify(),
         'body'  => json_encode($body),
         'timeout'=>10);
 
@@ -81,4 +82,32 @@ function wpmelhorenviopackage_getPackageInternal($package = [], $service, $ar = 
     }
 
     return null;
+}
+
+function wpmelhorenvio_getQuantityProductsInCart() {
+    
+    global $woocommerce;
+    $items = $woocommerce->cart->get_cart();
+
+    $response = [];
+    foreach ( $items as $item) {
+        $response[$item['product_id']] = $item['quantity'];
+        $response[$item['variation_id']] = $item['quantity'];
+    }
+
+    return $response;  
+}
+
+function wpmelhorenvio_getPackageDefault() {
+
+    $saved_optionals = json_decode(get_option('wpmelhorenvio_pluginconfig'));
+
+    $package = [
+        'width'  => $saved_optionals->comprimento_padrao,
+        'height' => $saved_optionals->altura_padrao,
+        'lenght' => $saved_optionals->largura_padrao,
+        'weight' => $saved_optionals->peso_padrao
+    ];
+
+    return $package;
 }

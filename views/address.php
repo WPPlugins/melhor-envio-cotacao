@@ -52,7 +52,8 @@
             $optionals->PL = isset($_POST['PL'])? (float) wp_filter_nohtml_kses(sanitize_text_field($_POST['PL'])) : "";
 
             if(wpmelhorenvio_defineConfig($address,json_encode($services),json_encode($optionals))){
-                $url = admin_url('admin.php?page=wpmelhorenvio_melhor-envio-config');
+                // $url = admin_url('admin.php?page=wpmelhorenvio_melhor-envio-config');
+                $url = admin_url('admin.php?page=wc-settings&tab=shipping');
                 wp_redirect($url);
             }else{
                 echo  '<div class="notice notice-error is-dismissible\">
@@ -70,6 +71,7 @@
     $companies = wpmelhorenvio_getApiCompanies();
 
     $company_addresses = wpmelhorenvio_getApiCompanyAdresses();
+
     $addresses['data'] = array_merge($addresses['data'],$company_addresses);
 
     $saved_address = json_decode(str_replace("\\" ,"", get_option('wpmelhorenvio_address')));
@@ -167,11 +169,11 @@
         </div>
 
         <div class="wpme_basepadding">
-            <h2>Métodos de envio</h2> 
+            <!-- <h2>Métodos de envio</h2> 
             <span>Você precisa definir quais os métodos de envio deseja utilizar, clique no link abaixo para escolher os métodos de envio.</span></br>
             <a target="_blank" class="btn comprar-hard" href="admin.php?page=wc-settings&tab=shipping">Definir metódos de envio</a>
             </br>
-            </br>
+            </br> -->
 
             <div class="wpme_pluginconf">
                 <?php
@@ -195,48 +197,46 @@
                     wp_nonce_field('wpmelhorenvio_save_address');
                 ?>
                 </br>
+                <hr>
+
                 <h2>Funcionamento do Plugin</h2>
-                <div>
-                    <input type="checkbox" class="toggle" id="calculo_fretes" name="CF" <?= $saved_optionals->CF ? "checked" : "" ?>>
-                    <label title="Disponibiliza o método de envio para o seu cliente" for="calculo_fretes">Calculo de fretes</label>
-                </div>
-                
                 <div>
                     <input type="checkbox" class="toggle" id="autocomplete_address" name="AA" <?= $saved_optionals->AA ? "checked" : "" ?>>
                     <label title="Usar autocomplete de endereço" for="autocomplete_address">Usar autocomplete de endereço</label>
                 </div>
-
-                 <div>
-                    <input type="checkbox" class="toggle" id="ssl_verify" name="SSL" <?= $saved_optionals->SSL ? "checked" : "" ?>>
-                    <label title="Usar verificação de SSl" for="ssl_verify">Usar verificação de SSl</label>
-                </div>
+                <hr>
 
                 <h2>Medidas para embalagens padrão</h2>
-                <div>
-                    <label title="Largura padrão" for="largura_padrao">Largura padrão</label></br>
-                    <input type="text" class="toggle" id="largura_padrao" name="largura_padrao" value="<?php echo $saved_optionals->largura_padrao ?>" />
-                </div>
-
-                <div>
-                    <label title="Comprimento padrão" for="comprimento_padrao">Comprimento padrão</label></br>
-                    <input type="text" class="toggle" id="comprimento_padrao" name="comprimento_padrao" value="<?php echo $saved_optionals->comprimento_padrao ?>" />
-                </div>
-
-                <div>
-                    <label title="Altura padrão" for="altura_padrao">Altura padrão</label></br>
-                    <input type="text" class="toggle" id="altura_padrao" name="altura_padrao" value="<?php echo $saved_optionals->altura_padrao ?>" />
-                </div>
-
-                <div>
-                    <label title="Peso padrão" for="peso_padrao">Peso padrão</label></br>
-                    <input type="text" class="toggle" id="peso_padrao" name="peso_padrao" value="<?php echo $saved_optionals->peso_padrao ?>" />
-                </div>
+                <span>Essas medidas são usadas quando o produto não tiver tamanhos cadastrados. As medidas do produto são de extrema importância para a cotaçaõ do valor do frete.</span>
+                </br>
+               
+                <!-- Matheus Thomaz, ajuda para otimizar isso para os padrões de Frontend do projeto -->
+                <table>
+                    <tr>
+                        <td>
+                            <label style="text-align:center;" title="Largura padrão" for="largura_padrao">Largura padrão (em cm)</label>
+                            <input style="text-align:center; width: 50%;" type="number" class="toggle input_packages" id="largura_padrao" name="largura_padrao" value="<?php echo $saved_optionals->largura_padrao ?>" />
+                        </td>
+                        <td> 
+                            <label style="text-align:center;" title="Comprimento padrão" for="comprimento_padrao">Comprimento padrão (em cm)</label>
+                            <input style="text-align:center; width: 50%;" type="number" class="toggle input_packages" id="comprimento_padrao" name="comprimento_padrao" value="<?php echo $saved_optionals->comprimento_padrao ?>" />
+                        </td>
+                        <td>
+                            <label style="text-align:center;" title="Altura padrão" for="altura_padrao">Altura padrão (em cm)</label>
+                            <input style="text-align:center; width: 50%;" type="number" class="toggle input_packages" id="altura_padrao" name="altura_padrao" value="<?php echo $saved_optionals->altura_padrao ?>" />
+                        </td>
+                        <td> 
+                            <label style="text-align:center;" title="Peso padrão" for="peso_padrao">Peso padrão  (em g)</label>
+                            <input style="text-align:center; width: 50%;" type="number" class="toggle input_packages" id="peso_padrao" name="peso_padrao" value="<?php echo $saved_optionals->peso_padrao ?>" />
+                        </td>
+                    </tr>
+                </table>
 
             </div>
-
-           
+            <hr>
+            
             <div>
-                <button class="wpme_button" type="submit" name="submit">Salvar</button>
+                <button class="wpme_button" type="submit" name="submit">Salvar e definir métodos de envio</button>
             </div>
         </div>
     </form>

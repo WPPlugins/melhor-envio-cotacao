@@ -17,7 +17,7 @@ if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', g
 				public function __construct($instance_id = 0) {
 					$this->id                 = "jamef"; 
                     $this->instance_id = absint( $instance_id );
-                    $this->method_title       = "Jamef rodoviário"; 
+                    $this->method_title       = "Jamef rodoviário (Melhor envio)"; 
 					$this->method_description = 'Serviço rodoviário da Jamef';
 					$this->enabled            = "yes"; 
 					$this->title              = (get_option('woocommerce_jamef_title_custom_shipping')) ? get_option('woocommerce_jamef_title_custom_shipping') : "Jamef";

@@ -36,6 +36,11 @@ function wpmelhorenvio_getQuotationDataBase($order_id) {
 function wpmelhorenvio_extractDataObject($data, $choosenData) {
 
     $response = [];
+
+    if (empty($data) ||  is_null($data) || is_string($data)) {
+        return $response;
+    }
+
     foreach ($data as $key => $item) {
 
         if(!is_array($item)){
@@ -244,6 +249,11 @@ function get_shipping_melhorenvio()
 
 function contactStringCodesServices($shipments) {
     $string = '';
+
+    if (empty($shipments)) {
+        return null;
+    }
+
     foreach ($shipments as $id => $item) {
         $string = $string . $id .',';
     }
@@ -293,8 +303,15 @@ function wpmelhorenviopackage_getPackageApi($data){
         );
 
         $response = $client->post('https://www.melhorenvio.com.br/api/v2/me/shipment/calculate',$params);
+
+        if ( is_wp_error( $response )) {
+            continue;
+        }
+
         $respostas[] = json_decode($response['body']);
     }
+
+
 
     return $respostas;
 }

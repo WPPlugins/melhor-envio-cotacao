@@ -19,7 +19,7 @@ if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', g
 
 					$this->id                 = "jadlog_package"; 
                     $this->instance_id 		  = absint( $instance_id );
-                    $this->method_title       = "Jadlog Package"; 
+                    $this->method_title       = "Jadlog Package (Melhor envio)"; 
 					$this->method_description = '.Package, serviço de entregas econômicas da Jadlog';
 					$this->enabled            = "yes"; 
 					$this->title              = (get_option('woocommerce_jadlog_package_title_custom_shipping')) ? get_option('woocommerce_jadlog_package_title_custom_shipping') :"Jadlog Package"; 

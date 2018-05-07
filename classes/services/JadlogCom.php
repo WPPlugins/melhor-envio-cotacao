@@ -17,7 +17,7 @@ if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', g
 				public function __construct($instance_id = 0) {
 					$this->id                 = "jadlog_com"; 
                     $this->instance_id = absint( $instance_id );
-                    $this->method_title       = "Jadlog Com"; 
+                    $this->method_title       = "Jadlog Com (Melhor envio)"; 
 					$this->method_description = ".Com, serviço de entregas expressas da Jadlog";
 					$this->enabled            = "yes"; 
 					$this->title              = (get_option('woocommerce_jadlog_com_title_custom_shipping')) ? get_option('woocommerce_jadlog_com_title_custom_shipping') : "Jadlog Com";

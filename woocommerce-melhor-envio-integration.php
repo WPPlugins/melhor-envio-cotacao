@@ -2,10 +2,10 @@
 
 /*
  *
-Plugin Name: Melhor Envio - Cotação
+Plugin Name: Melhor Envio
 Plugin URI:  http://www.melhorenvio.com.br/integracoes/woocommerce
 Description: Plugin que permite a cotação de fretes utilizando a API do Melhor Envio. Ainda é possível disponibilizar as informações da cotação de frete diretamente para o consumidor final.
-Version:     1.2.4
+Version:     1.3.0
 Author:      Melhor Envio
 Author URI:  https://melhorenvio.com.br/
 License:     GPL2
@@ -22,6 +22,8 @@ if( !class_exists('woocommerce-melhor-envio-integration')):
     include_once plugin_dir_path(__FILE__).'classes/ME/packageQuotation.php';
     include_once plugin_dir_path(__FILE__).'classes/ME/products.php';
     include_once plugin_dir_path(__FILE__).'classes/ME/error.php';
+    include_once plugin_dir_path(__FILE__).'classes/ME/docs.php';
+    // include_once plugin_dir_path(__FILE__).'classes/ME/orders2.php';
     include_once plugin_dir_path(__FILE__).'classes/services/JadlogPackage.php';
     include_once plugin_dir_path(__FILE__).'classes/services/JadlogCom.php';
     include_once plugin_dir_path(__FILE__).'classes/services/Jamef.php';
@@ -97,7 +99,8 @@ if( !class_exists('woocommerce-melhor-envio-integration')):
                     }
                     wp_enqueue_style('style', plugin_dir_url(__FILE__)."/assets/css/style.css");
                     include_once plugin_dir_path(__FILE__).'classes/ME/orders.php';
-                    include_once plugin_dir_path(__FILE__).'views/dados.php';
+                    // include_once plugin_dir_path(__FILE__).'views/dados.php';
+                    include_once plugin_dir_path(__FILE__).'views/dados2.php';
                 }
                 include_once plugin_dir_path(__FILE__).'classes/ME/shipping.php';
             }
@@ -116,6 +119,12 @@ if( !class_exists('woocommerce-melhor-envio-integration')):
             function wpmelhorenvio_ajax_getJsonOrders(){
                 check_ajax_referer('wpmelhorenvio_read','security');
                 echo wpmelhorenvio_getJsonOrders();
+                die();
+            }
+
+            add_action( 'wp_ajax_wpmelhorenvio_ajax_getJsonOrders2', 'wpmelhorenvio_ajax_getJsonOrders2' );
+            function wpmelhorenvio_ajax_getJsonOrders2(){
+                echo wpmelhorenvio_getJsonOrders2();
                 die();
             }
 
@@ -149,14 +158,13 @@ if( !class_exists('woocommerce-melhor-envio-integration')):
 
             add_action( 'wp_ajax_wpmelhorenvio_ajax_getBalanceAPI', 'wpmelhorenvio_ajax_getBalanceAPI' );
             function wpmelhorenvio_ajax_getBalanceAPI(){
-                check_ajax_referer('wpmelhorenvio_read','security');
+                // check_ajax_referer('wpmelhorenvio_read','security');
                 echo wpmelhorenvio_getBalanceAPI();
                 die();
             }
 
             add_action( 'wp_ajax_wpmelhorenvio_ajax_getLimitsAPI', 'wpmelhorenvio_ajax_getLimitsAPI' );
             function wpmelhorenvio_ajax_getLimitsAPI(){
-                check_ajax_referer('wpmelhorenvio_read','security');
                 echo wpmelhorenvio_getLimitsAPI();
                 die();
             }
@@ -165,6 +173,13 @@ if( !class_exists('woocommerce-melhor-envio-integration')):
             function wpmelhorenvio_ajax_getTrackingAPI(){
                 check_ajax_referer('wpmelhorenvio_read','security');
                 echo wpmelhorenvio_getTrackingAPI();
+                die();
+            }
+
+            add_action('wp_ajax_wpmelhorenvio_ajax_getTrackingApiMR','wpmelhorenvio_ajax_getTrackingApiMR');
+            function wpmelhorenvio_ajax_getTrackingApiMR(){
+                check_ajax_referer('wpmelhorenvio_read','security');
+                echo wpmelhorenvio_getTrackingApiMR();
                 die();
             }
 
@@ -251,9 +266,10 @@ if( !class_exists('woocommerce-melhor-envio-integration')):
                 addOrUpdateQuotation();
             }
 
-            add_action('wp_ajax_wpmelhorenvio_ajax_updateInfoOrder','wpmelhorenvio_ajax_update_info_order');
+            add_action('wp_ajax_wpmelhorenvio_ajax_update_info_order','wpmelhorenvio_ajax_update_info_order');
             function wpmelhorenvio_ajax_update_info_order() {
                 check_ajax_referer('wpmelhorenvio_action','security');
+                header('Content-Type: application/json');
                 echo wpmelhorenvio_updateInfoOrder($_POST);
                 die;
             }

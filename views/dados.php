@@ -208,6 +208,12 @@ if ( ! defined( 'ABSPATH' ) ) {
                             </ul>
                         </td>
                         <td>
+                            <span
+                                v-if="pedido.status != 'cart' && pedido.status != 'paid' && selected_shipment[i] > 2"
+                            >
+                                Para comprar essa etiqueta é necessário completar as informações de NF
+                            </span>
+
                             <span v-if="pedido.bought_tracking" v-for="cotacao in pedido.cotacoes">
                                 <template v-if="(cotacao.id == pedido.bought_tracking)">
                                     {{cotacao.company.name}} {{cotacao.name}} |  {{cotacao.delivery_time}}  dia
@@ -246,8 +252,8 @@ if ( ! defined( 'ABSPATH' ) ) {
                                 </label>
                                 <label v-if="company.state_register == '' || company.state_register == null">
                                     <strong>IE:</strong>
-                                    {{pedido.docs.ie}}     
-                                    <input  type="hidden" v-model="pedido.docs.ie">
+                                    {{pedido.docs.ie}}
+                                    <input  type="hidden" v-model="pedido.customer_state_register">
                                 </label>
                             </template>
                             <template v-else><p>--</p></template>
@@ -294,6 +300,7 @@ if ( ! defined( 'ABSPATH' ) ) {
                                     <img alt="Cancelar pagamento" title="Cancelar pagamento" src="<?=plugins_url("assets/img/excluir.svg",__DIR__ )?>" />
                                 </a>
                             </template>
+
                             <template v-if="
                                 pedido.status != 'cart' && 
                                 pedido.status != 'paid' && 
@@ -302,6 +309,12 @@ if ( ! defined( 'ABSPATH' ) ) {
                                 <a href="javascript;" class="btnTable" @click.prevent="updateQuotation(pedido.id)" >
                                     <img alt="Atualizar cotação" title="Atualizar cotação" src="<?=plugins_url("assets/img/ico_refresh.png",__DIR__ )?>" /> 
                                 </a>
+                            </template>
+
+                            <template>
+                                    <a href="javascript;" class="btnTable" @click.prevent="getTrackingMR(pedido)">
+                                        <img alt="Ver rastreio" title="Ver rastreio" src="<?=plugins_url("assets/img/map2.png",__DIR__ )?>" /> 
+                                    </a>
                             </template>
                         </td>
                     </tr>
@@ -399,12 +412,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 
                     <div class="form">
                         <fieldset>
-                            <label>Chave NF</label>
+                            <label>Chave da nota fiscal</label>
                             <input type="text" name="key-nf" ref="order_selected_key_nf" :value="this.order_key_nf_selected"  />
                         </fieldset>
 
                         <fieldset>
-                            <label>NF</label></br>
+                            <label>Número da nota fiscal</label></br>
                             <input type="text" name="nf" ref="order_selected_nf" :value="this.order_nf_selected" />
                         </fieldset>
 
@@ -414,7 +427,7 @@ if ( ! defined( 'ABSPATH' ) ) {
                         </fieldset>
 
                         <fieldset> 
-                            <label>IE</label></br>
+                            <label>Inscrição estadual</label></br>
                             <input type="text" name="ie" ref="order_selected_ie" :value="this.order_ie_selected" />
                         </fieldset>
                     </div>
@@ -422,6 +435,8 @@ if ( ! defined( 'ABSPATH' ) ) {
                         <a class="close-form-docs" href="javascript;" @click.prevent="toogleFormModalClose">Fechar</a>
                         <button type="submit" @click.prevent="getFormValues()" class="btn" >Atualizar</button>
                     </div>
+
+                    <input type="hidden" name="ind_selected" ref="ind_selected" :value="this.ind_selected"  />
                 </form>                
             </div>
         </div>
@@ -444,7 +459,7 @@ if ( ! defined( 'ABSPATH' ) ) {
                 <g fill="none" fill-rule="evenodd" stroke-width="2">
                     <circle cx="55" cy="55" r="1">
                         <animate attributeName="r"
-                                 begin="0s" dur="1.8s"
+                                 begin="0s" dur="0.8s"
                                  values="1; 50"
                                  calcMode="spline"
                                  keyTimes="0; 1"
@@ -460,7 +475,7 @@ if ( ! defined( 'ABSPATH' ) ) {
                     </circle>
                     <circle cx="55" cy="55" r="1">
                         <animate attributeName="r"
-                                 begin="-0.9s" dur="1.8s"
+                                 begin="-0.9s" dur="0.8s"
                                  values="1; 20"
                                  calcMode="spline"
                                  keyTimes="0; 1"
@@ -522,6 +537,7 @@ if ( ! defined( 'ABSPATH' ) ) {
             order_nf_selected: null,
             order_cnpj_selected: null,
             order_ie_selected: null,
+            ind_selected: null,
             pedidos_nf: [],
             pedidos_cnpj: [],
             pedidos_ie: [],
@@ -547,8 +563,8 @@ if ( ! defined( 'ABSPATH' ) ) {
         },
 
         created: function(){
-            this.verifyTracking();
             this.getOrders();
+            this.verifyTracking();
             this.pedidos_page = this.perPage();
             this.getBalance();
         },
@@ -592,9 +608,10 @@ if ( ! defined( 'ABSPATH' ) ) {
                 this.order_nf_selected = this.$refs.order_selected_nf.value;
                 this.order_cnpj_selected = this.$refs.order_selected_cnpj.value;
                 this.order_ie_selected = this.$refs.order_selected_ie.value;
+                this.ind_selected = this.$refs.ind_selected.value;
 
                 data = {
-                    action:'wpmelhorenvio_ajax_updateInfoOrder',
+                    action:'wpmelhorenvio_ajax_update_info_order',
                     security: this.security_action,
                     id: this.$refs.order_selected_id.value,
                     key_nf: this.$refs.order_selected_key_nf.value,
@@ -603,9 +620,16 @@ if ( ! defined( 'ABSPATH' ) ) {
                     ie: this.$refs.order_selected_ie.value
                 };
 
-                jQuery.post(ajaxurl,data,function (response) {
-                    console.log(response);
-                    location.reload();
+                var indexSelected = this.ind_selected;
+                jQuery.post(ajaxurl,data, function (response) {
+
+                    app.pedidos[indexSelected].docs.ie = response.ie;
+                    app.pedidos[indexSelected].docs.cnpj = response.cnpj;
+                    app.pedidos[indexSelected].docs.key_nf = response.key_nf;
+                    app.pedidos[indexSelected].docs.nf = response.nf;
+
+                    app.show_form_modal_mask = false;
+                    app.show_form_modal = false;
                 });
 
             },
@@ -632,6 +656,7 @@ if ( ! defined( 'ABSPATH' ) ) {
             toogleFormModal: function(ind){
                 this.show_form_modal_mask = !this.show_form_modal_mask;
                 this.show_form_modal = !this.show_form_modal;
+                this.ind_selected = ind;
                 this.modal_info_selected = this.pedidos_page[ind];
                 this.order_key_nf_selected = this.pedidos[ind].docs.key_nf;
                 this.order_nf_selected = this.pedidos[ind].docs.nf;
@@ -647,6 +672,7 @@ if ( ! defined( 'ABSPATH' ) ) {
             toogleConfirmerForm: function(ind){
                 this.show_confirm_mask = !this.show_confirm_mask;
                 this.show_form_modal = !this.show_form_modal;
+                this.ind_selected = ind;
                 this.modal_info_selected = this.pedidos_page[ind];
                 this.order_key_nf_selected = this.pedidos[ind].docs.key_nf;
                 this.order_nf_selected = this.pedidos[ind].docs.nf;
@@ -678,7 +704,6 @@ if ( ! defined( 'ABSPATH' ) ) {
                 vm = this;
                 jQuery.post(ajaxurl,data,function (response) {
                     resposta = JSON.parse(response);
-                    console.log(response);
                     if(resposta.succcess == true){
                         vm.pedidos_page[id].status = undefined;
                         vm.pedidos_page[id].bought_tracking = 0;
@@ -733,6 +758,7 @@ if ( ! defined( 'ABSPATH' ) ) {
                 }else{
                     if(this.selected_shipment[ind] < 3){
                         var data = {
+                            id: pedido.id,
                             security: this.security_action,
                             action: "wpmelhorenvio_ajax_ticketAcquirementAPI",
                             valor_declarado: pedido.price,
@@ -759,6 +785,7 @@ if ( ! defined( 'ABSPATH' ) ) {
                         }
                     }else{
                         var data = {
+                            id: pedido.id,
                             security: this.security_action,
                             action: "wpmelhorenvio_ajax_ticketAcquirementAPI",
                             valor_declarado: pedido.price,
@@ -912,6 +939,9 @@ if ( ! defined( 'ABSPATH' ) ) {
             },
 
             printTicket: function(tracking){
+
+                this.toogleLoader();
+
                 data = {
                     action: 'wpmelhorenvio_ajax_ticketPrintingAPI',
                     tracking: [tracking],
@@ -921,8 +951,10 @@ if ( ! defined( 'ABSPATH' ) ) {
                 jQuery.post(ajaxurl,data,function(response){
                     resposta = JSON.parse(response);
                     if(typeof resposta.url ){
+                        vm.toogleLoader();
                         window.open(resposta.url,'_blank');
                     }else{
+                        vm.toogleLoader();
                         vm.message.title = "Não foi possível acessar esta etiqueta";
                         vm.message.message = "Infelizmente não é possível acessar esta etiqueta";
                         vm.message.type= "error";
@@ -964,6 +996,7 @@ if ( ! defined( 'ABSPATH' ) ) {
             },
 
             getSpecificTracking: function(pedido){
+
                 var data = {
                     security:this.security_read,
                     action:'wpmelhorenvio_ajax_getTrackingsData',
@@ -1052,6 +1085,7 @@ if ( ! defined( 'ABSPATH' ) ) {
             },
 
             getTracking: function(){
+
                 tracking_codes = [];
                 this.pedidos.forEach(function (pedido) {
                     tracking_codes.push(pedido.id);
@@ -1063,6 +1097,40 @@ if ( ! defined( 'ABSPATH' ) ) {
                 };
                 jQuery.post(ajaxurl, data, function(response) {
                     resposta = JSON.parse(response);
+                });
+            },
+
+            getTrackingMR: function(pedido){
+                
+                this.toogleLoader();
+
+                if (pedido.tracking_mr) {
+                    vm.toogleLoader();
+                    window.open('https://www.melhorrastreio.com.br/rastreio/' + pedido.tracking_mr, '_blank');
+                    return null;
+                }
+
+                var data = {
+                    action:'wpmelhorenvio_ajax_getTrackingApiMR',
+                    order: pedido.tracking_code,
+                    id: pedido.id,
+                    security: this.security_read
+                };
+
+                vm = this;
+                jQuery.post(ajaxurl, data, function(response) {
+                
+                    if (response != 0) {
+                        vm.toogleLoader();
+                        window.open('https://www.melhorrastreio.com.br/rastreio/' + response, '_blank');
+                        return false;
+                    } else {
+                        vm.toogleLoader();
+                        vm.message.title = 'Ops!';
+                        vm.message.message = 'Essa encomenda ainda não foi postada, só é possível ver o rastreio após a impressão da etiqueta.';
+                        vm.message.type = 'error';
+                        vm.message.show_message = true;
+                    }
                 });
             },
 
@@ -1083,6 +1151,7 @@ if ( ! defined( 'ABSPATH' ) ) {
             },
 
             getOrders: function(){
+               
                 var data = {
                     action:'wpmelhorenvio_ajax_getJsonOrders',
                     status: '<?php echo $_GET['status'] ?>',
@@ -1290,7 +1359,6 @@ if ( ! defined( 'ABSPATH' ) ) {
                             vm.addTracking(pedido.id,resposta.id,data.service_id);
                             pedido.tracking_code = resposta.id;
                             pedido.bought_tracking = data.service_id;
-                            console.log(pedido.bought_tracking);
                             pedido.status = 'cart';
                             retorno = true;
                             vm.succes_desc[ind] = 'Adicionado com Sucesso';
@@ -1312,9 +1380,7 @@ if ( ! defined( 'ABSPATH' ) ) {
                 };
                 vm = this;
                 jQuery.post(ajaxurl, data, function(response) {
-                    console.log(response);
                     resposta = JSON.parse(response);
-                    console.log(resposta);
                     vm.user_info.firstname = resposta.firstname;
                     vm.user_info.lastname = resposta.lastname;
                     vm.user_info.thumbnail = resposta.thumbnail;
@@ -1347,7 +1413,6 @@ if ( ! defined( 'ABSPATH' ) ) {
                     security:this.security_action
                 };
                 vm = this;
-                console.log(tracking);
                 jQuery.post(ajaxurl,data,function(response){
                     console.log(response);
                     vm.toogleLoader();
@@ -1366,7 +1431,6 @@ if ( ! defined( 'ABSPATH' ) ) {
                 vm = this;
                 
                 jQuery.post(ajaxurl,data,function(response){
-                    console.log(response);
                     location.reload();
                 });
             },

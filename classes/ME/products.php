@@ -72,9 +72,7 @@ function wpmelhorenvio_getInfoProduct($item) {
 
     $wcOrder = new WC_Order();
     $product = $wcOrder->get_product_from_item( $item );
-
     $saved_optionals = json_decode(get_option('wpmelhorenvio_pluginconfig'));
-
     $variation_id = 0;
     $product_sku  = null;
 
@@ -93,6 +91,7 @@ function wpmelhorenvio_getInfoProduct($item) {
         'width'          => $dimensions['width'],
         'length'         => $dimensions['length'],
         'weight'         => $dimensions['weight'],
+        'price'          => round($product->get_price(),2)
     ];
 
    return $data;
