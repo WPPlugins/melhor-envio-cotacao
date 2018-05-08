@@ -35,6 +35,8 @@ function wpmelhorenvio_data_getAllTrackingsStatusId($orders){
 }
 
 function wpmelhorenvio_data_getAllTrackingsStatus() {
+
+
     global $wpdb;
     $sql = "SELECT * FROM {$wpdb->prefix}tracking_codes_wpme limit 3000";
     $results = $wpdb->get_results($sql);
@@ -48,6 +50,50 @@ function wpmelhorenvio_data_getAllTrackingsStatus() {
         
         $response[$item->order_id] = $item->status;
     }
+    return $response;
+}
+
+function wpmelhorenvio_getAllInfoTrackings($orders, $args = []) {
+
+    $ordersId = '';
+    foreach ($orders as $order) {
+        $ordersId = $ordersId . $order->get_id() . ',';
+    }
+    $ordersId = rtrim($ordersId,",");
+
+    global $wpdb;
+
+    $limit = 3000;
+    if (isset($args['limit'])) {
+        $limit = $args['limit'];
+    }
+
+    $sql = "SELECT * FROM {$wpdb->prefix}tracking_codes_wpme WHERE order_id IN (" . $ordersId. ") limit " . $limit;
+    if (isset($args['statusme'])) {
+        $sql = "SELECT * FROM {$wpdb->prefix}tracking_codes_wpme WHERE order_id IN (" . $ordersId. ") AND status = '". $args['statusme'] ."' limit " . $limit;
+    }
+
+    $results = $wpdb->get_results($sql);
+
+    $statusMe = [];
+    foreach ($results as $item) {
+        $statusMe[$item->order_id]['tracking_id'] = $item->tracking_id;
+        $statusMe[$item->order_id]['status_me'] = $item->status;
+    }
+
+    $response = [];
+
+    foreach ($orders as $item) {
+        
+        $id = $item->get_id();
+
+        $response[$id] = [
+            'status_wc'   => $item->get_status(),
+            'status_me'   => (isset($statusMe[$id]['status_me'])) ? $statusMe[$id]['status_me'] : null,
+            'tracking_id' => (isset($statusMe[$id]['tracking_id'])) ? $statusMe[$id]['tracking_id'] : null,
+        ];
+    }
+
     return $response;
 }
 

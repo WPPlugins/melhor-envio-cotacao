@@ -10,7 +10,7 @@ Text Domain: MelhorEnvio
 Tags: Woocommerce, Shipping, Delivery, Melhor envio, Envios, Correios, Transportadoras, Frete, Jadlog
 
 
-Integration between the Melhor Envio and WooCommerce
+Melhor Envio é o meio de fretes do e-commerce brasileiro: Tenha fretes mais baratos com Correios e transportadoras privadas, através dos nossos contratos. O serviço é grátis e a integração também.
 
 == Description ==
 O plugin da Melhor Envio para o Woocommerce permite que você cote através de diversas transportadoras utilizando a API e os contratos do Melhor Envio.
@@ -50,9 +50,9 @@ Para habilitar a sua conta é necessário se cadastrar no site do Melhor Envio, 
 
 == Changelog ==
 
-= 1.3.0 =
+= 1.3.1 =
 
-* Melhorias em performances
+* Filtros por dias e status de etiquetas
 
 
 == Notas de Atualização ==

@@ -5,8 +5,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 function wpmelhorenvio_mountArgsGetOrders($data) {
-
+    
     $args['limit'] = 200;
+
+    if (!empty($data['limit'])) {
+        $args['limit'] = $data['limit'];
+    }
 
     $statusWc = [];
 
@@ -22,16 +26,26 @@ function wpmelhorenvio_mountArgsGetOrders($data) {
         $args['status'] = 'processing';
     }
 
-    if (empty($data['time'])) {
+    if (!empty($data['statusme'])) {
+        $args['statusme'] = $data['statusme'];
+    }
+
+    if (empty($data['time']) && !isset($data['datestart'])) {
         $args['time'] = 'week';
+    }
+
+    if (!empty($data['datestart']) && !empty($data['dateend']) ) {
+        $args['date_after']  = $data['datestart'] . '00:00:01';
+        $args['date_before'] = $data['dateend'] . '23:59:59';
     }
 
     if (isset($data['time'])) {
         $args['date_after'] = wpmelhorenvio_getDateInPast($data['time']);
     }
-
+    
     return $args;
 }
+
 
 function wpmelhorenvio_getDateInPast($time) {
 

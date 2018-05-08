@@ -9,12 +9,16 @@ include_once plugin_dir_path(__FILE__). '../classes/ME/tracking.php';
 $args = wpmelhorenvio_mountArgsGetOrders($_GET);
 $orders = wc_get_orders($args);
 
+$infosTrackings = wpmelhorenvio_getAllInfoTrackings($orders, $args);
+$tags           = wpmelhorenvio_getStatusTags();
 
-$statusMeApi       = wpmelhorenvio_data_getAllTrackingsStatusId($orders);
-$statusMeApiStatus = wpmelhorenvio_data_getAllTrackingsStatus();
-$statusTrackingId  = wpmelhorenvio_data_getAllTrackingsTrackingId($orders);
-$statusTrackingApi = wpmelhorenvio_getStatusOrder($statusTrackingId);
-
+// echo '<pre>';
+// var_dump($infosTrackings);
+// die;
+// $statusMeApi       = wpmelhorenvio_data_getAllTrackingsStatusId($orders);
+// $statusMeApiStatus = wpmelhorenvio_data_getAllTrackingsStatus();
+// $statusTrackingId  = wpmelhorenvio_data_getAllTrackingsTrackingId($orders);
+// $statusTrackingApi = wpmelhorenvio_getStatusOrder($statusTrackingId);
 
 ?>
 
@@ -22,6 +26,7 @@ $statusTrackingApi = wpmelhorenvio_getStatusOrder($statusTrackingId);
 
     <div class="loader" style="display:none;">
     </div>
+
     <div class="content" style="display:block;">
 
         <h3>
@@ -67,9 +72,10 @@ $statusTrackingApi = wpmelhorenvio_getStatusOrder($statusTrackingId);
                 <table>
                     <thead>
                         <tr class="action-line">
-                            <td colspan="6">
-                                <!-- <span>SELECIONADOS:</span>
-                                <a href="javascript;" class="btn comprar-hard" @click.prevent="addManyToCart()"> Adicionar </a>
+                            <td colspan="7">
+                               <!-- <span>SELECIONADOS:</span>-->
+                                <a href="javascript:void(0);" class="btn filter-advance"> Filtro avançado </a>
+                                <!--<a href="javascript;" class="btn comprar-hard" @click.prevent="addManyToCart()"> Adicionar</a>
                                 <a href="javascript;" class="btn melhorenvio" @click.prevent="openMultiplePaymentSelector()"> Pagar </a>
                                 <a href="javascript;" class="btn imprimir" @click.prevent="PrintMultiple()"> Imprimir </a> -->
                             </td>
@@ -111,13 +117,14 @@ $statusTrackingApi = wpmelhorenvio_getStatusOrder($statusTrackingId);
                 <thead>
                     <tr class="action-line">
                         <td colspan="5">
-                            <!-- <span>SELECIONADOS:</span>
-                            <a href="javascript;" class="btn comprar-hard" @click.prevent="addManyToCart()"> Adicionar</a>
+                            <!-- <span>SELECIONADOS:</span>-->
+                            <a href="javascript:void(0);" class="btn filter-advance"> Filtro avançado </a>
+                            <!--<a href="javascript;" class="btn comprar-hard" @click.prevent="addManyToCart()"> Adicionar</a>
                             <a href="javascript;" class="btn melhorenvio" @click.prevent="openMultiplePaymentSelector()"> Pagar </a>
                             <a href="javascript;" class="btn imprimir" @click.prevent="PrintMultiple()"> Imprimir </a> -->
                         </td>
                         <td>
-                            Data </br>
+                            Período </br>
                             <select class="filter-time">
                                 <option>Selecione uma opção</option>
                                 <option <?php if ($_GET['time'] == 'all') { echo 'selected'; } ?> value="all">Todos</option>
@@ -126,6 +133,8 @@ $statusTrackingApi = wpmelhorenvio_getStatusOrder($statusTrackingId);
                                 <option <?php if ($_GET['time'] == 'month') { echo 'selected'; } ?> value="month">Último mês</option>
                                 <option <?php if ($_GET['time'] == 'year') { echo 'selected'; } ?> value="year">último ano</option>
                             </select>
+                        </td>
+                        <td>
                         </td>
                         <td>
                             Status
@@ -142,6 +151,7 @@ $statusTrackingApi = wpmelhorenvio_getStatusOrder($statusTrackingId);
                                 <?php } ?>
                             </select>
                         </td>
+                        
                     </tr>
 
                     <tr class="header-line">
@@ -150,6 +160,7 @@ $statusTrackingApi = wpmelhorenvio_getStatusOrder($statusTrackingId);
                         <th width="50px"><span>Data</span></th>
                         <th width="150px"><span>Destinatário</span></th>
                         <th width="75px"><span>Transportadora</span></th>
+                        <th width="75px"><span>Status</span></th>
                         <th width="75px"><span>Dados adicionais</span></th>
                         <th width="250px"><span>Opções</span></th>
                     </tr>
@@ -157,6 +168,11 @@ $statusTrackingApi = wpmelhorenvio_getStatusOrder($statusTrackingId);
                 <tbody>
                     <?php foreach ($orders as $index => $order) { ?>
                         <?php
+
+                            if (isset($_GET['statusme']) && $infosTrackings[$order->get_id()]['status_me'] != $_GET['statusme'] ) {
+                                continue;
+                            }
+
                             $wcOrder = new WC_Order($order->get_id());
                             $lineItems = htmlspecialchars(json_encode(wpmelhorenvio_getLineItems($wcOrder)));    
                         ?>
@@ -221,8 +237,24 @@ $statusTrackingApi = wpmelhorenvio_getStatusOrder($statusTrackingId);
                                 </select>
                             </td>
 
+                            <td>
+                                <?php
+                                    $id          = $order->get_id();
+                                    $status_wc   = $infosTrackings[$id]['status_wc'];
+                                    $status_me   = $infosTrackings[$id]['status_me'];
+                                    $tracking_id = $infosTrackings[$id]['tracking_id'];
+                                ?>
+
+                                <strong>Status WooCommerce:</strong>
+                                <span><?php echo wpmelhorenvio_getHumanTitle($status_wc, 'wc'); ?></span></br>
+                                            
+                                <?php if (!is_null($status_me)) { ?>
+                                    <strong>Status Etiqueta:</strong>
+                                    <span><?php echo wpmelhorenvio_getHumanTitle($status_me, 'me'); ?></span></br>
+                                <?php } ?>
+                            </td>
+
                             <td width="75px">
-                                
                                 <?php $docs = wpmelhorenvio_getDocsOrder($order->get_id()); ?>
                                 <label>
                                     <strong>Chave-NF:</strong>
@@ -248,72 +280,55 @@ $statusTrackingApi = wpmelhorenvio_getStatusOrder($statusTrackingId);
                                 </label>
                             </td>
                             <td>
-                                <?php $status = $statusMeApiStatus[$order->get_id()]; ?>
                                 
-                                <?php
-                                    $tracking_id = null;
-                                    if (isset($statusTrackingId[$order->get_id()]) !== null) {
-                                        $tracking_id = $statusTrackingId[$order->get_id()];
-                                    }
-                                ?>
-
-                                <!-- REMOVER  -->
-                                <?php //echo $status; ?>
-                                <?php //echo $statusTrackingApi[$tracking_id]; ?> 
-
-                                <?php if (!in_array($order->get_id(), $statusMeApi) || empty($status) || $statusTrackingApi[$tracking_id] == 'canceled') { ?>
+                                <!-- Botão de editar o pedido -->
+                                <?php if (is_null($status_me) || $status_me == 'removed') { ?>
                                     <a href="javascript:void(0)" class="btnTable comprar toogleFormModal" data-index="<?php echo $index; ?>">
                                         <img alt="Editar informações" title="Editar informações" src="<?=plugins_url("assets/img/editar.svg",__DIR__ )?>" />
                                     </a>
                                 <?php } ?>
-
-                                <?php if (
-                                        ($status != 'cart' && 
-                                        $status != 'paid' && 
-                                        $status != 'printed' && 
-                                        $status != 'waiting' 
-                                        &&  ($docs['nf'] != '' || $shippingSelected <= 2)
-                                    )  || $statusTrackingApi[$tracking_id] == 'canceled' || !isset($statusTrackingApi[$tracking_id]) ){ ?>
-
+                                
+                                <!-- Botão de adiconar ao carrinho -->
+                                <?php if ( is_null($status_me) || $status_me == 'removed') { ?>
                                     <a href="javascript:void(0);" class="btnTable comprar addToCart" data-index="<?php echo $index; ?>" >
                                         <img alt="Adicionar ao carrinho" title="Adicionar ao carrinho" src="<?=plugins_url("assets/img/cart-add.svg",__DIR__ )?>" /> 
                                     </a>
                                 <?php } ?>
                                 
-                                <?php if ($status == 'cart' && $statusTrackingApi[$tracking_id] != 'released') { ?>
-                                   
+                                <!-- Botão de pagar etiqueta -->
+                                <?php if ($status_me == 'cart') {  ?>
                                     <a href="javascript:void(0);" data-tracking="<?php echo $tracking_id; ?>" data-order="<?php echo $order->get_id(); ?>" data-index="<?php echo $index; ?>" class="btnTable melhorenvio openSinglePaymentSelector">
                                         <img alt="Pagar" title="Pagar" src="<?=plugins_url("assets/img/pagar.svg",__DIR__ )?>" />
                                     </a>
-                                     <a href="javascript:void(0);" data-order="<?php echo $order->get_id(); ?>"  data-tracking="<?php echo $tracking_id; ?>" class="btnTable cancelar removeFromCart">
-                                        <img alt="Excluir" title="Excluir" src="<?=plugins_url("assets/img/excluir.svg",__DIR__ )?>" />
-                                    </a>
                                 <?php } ?>
-                            
-                                <?php if ( (($status == 'paid' || $statusTrackingApi[$tracking_id] == 'released' ) || $status == 'printed' ) && $statusTrackingApi[$tracking_id] != 'canceled'  && isset($statusTrackingApi[$tracking_id]) ) { ?>
+                    
+                                <!-- Botão de imprimir etiqueta -->
+                                <?php if ($staus_me == 'released' || $status_me == 'printed' || $status_me == 'paid') { ?>
                                     <a href="javascript:void(0);" class="btnTable imprimir printTicket" data-order="<?php echo $order->get_id(); ?>" data-tracking="<?php echo $tracking_id; ?>">
                                         <img alt="Imprimir etiqueta" title="Imprimir etiqueta" src="<?=plugins_url("assets/img/imprimir.svg",__DIR__ )?>" /> 
                                     </a>
                                 <?php } ?>
 
-                                <?php if ( (($status == 'paid' || $statusTrackingApi[$tracking_id] == 'released' ) || $status == 'printed' ) && $statusTrackingApi[$tracking_id] != 'canceled'    ) { ?>
-                                    <a href="javascript:void(0);" class="btnTable cancelar openCancelTicketConfirmer" data-order="<?php echo $order->get_id(); ?>" data-tracking="<?php echo $tracking_id; ?>">
-                                        <img alt="Cancelar" title="Cancelar" src="<?=plugins_url("assets/img/excluir.svg",__DIR__ )?>" />
+                                <!-- Botão de excluir o item -->
+                                <?php if ( ($status_me == 'cart' || $status_me == 'waiting' || $status_me != 'printed') && (!is_null($status_me) && $status_me != 'removed' ) ) {  ?>
+                                    <a href="javascript:void(0);" data-order="<?php echo $order->get_id(); ?>"  data-tracking="<?php echo $tracking_id; ?>" class="btnTable cancelar removeFromCart">
+                                        <img alt="Excluir" title="Excluir" src="<?=plugins_url("assets/img/excluir.svg",__DIR__ )?>" />
                                     </a>
                                 <?php } ?>
-
-                                <?php if ($status == 'waiting') { ?>
-                                    
-                                    <a href="javascript:void(0);"  class="btnTable cancelar openCancelTicketConfirmer" data-order="<?php echo $order->get_id(); ?>" data-tracking="<?php echo $tracking_id; ?>">
-                                        <img alt="Cancelar pagamento" title="Cancelar pagamento" src="<?=plugins_url("assets/img/excluir.svg",__DIR__ )?>" />
-                                    </a>
-                                <?php } ?>
-
-                                <?php if ( $status != 'cart' && $status != 'paid' && $status != 'printed' && $status != 'waiting' || $statusTrackingApi[$tracking_id] == 'canceled')   { ?>
+                                
+                                <!-- Botão de atualizar cotação -->
+                                <?php if ($status_me == 'waiting') { ?>
                                     <a href="javascript:void(0);" class="btnTable updateQuotation" data-order="<?php echo $order->get_id(); ?>" >
                                         <img alt="Atualizar cotação" title="Atualizar cotação" src="<?=plugins_url("assets/img/ico_refresh.png",__DIR__ )?>" /> 
                                     </a>
                                 <?php } ?>
+                               
+                                <!-- <a href="javascript:void(0);" class="btnTable cancelar openCancelTicketConfirmer" data-order="<?php echo $order->get_id(); ?>" data-tracking="<?php echo $tracking_id; ?>">
+                                    <img alt="Cancelar" title="Cancelar" src="<?=plugins_url("assets/img/excluir.svg",__DIR__ )?>" />
+                                </a> -->
+                                <!-- <a href="javascript:void(0);"  class="btnTable cancelar openCancelTicketConfirmer" data-order="<?php echo $order->get_id(); ?>" data-tracking="<?php echo $tracking_id; ?>">
+                                    <img alt="Cancelar pagamento" title="Cancelar pagamento" src="<?=plugins_url("assets/img/excluir.svg",__DIR__ )?>" />
+                                </a> -->
 
                                 <!--<template>
                                         <a href="javascript;" class="btnTable" @click.prevent="getTrackingMR(pedido)">
@@ -327,13 +342,14 @@ $statusTrackingApi = wpmelhorenvio_getStatusOrder($statusTrackingId);
                 <tfoot>
                     <tr class="action-line">
                         <td colspan="5">
-                            <!-- <span>SELECIONADOS: </span>
-                            <a href="javascript;" class="btn comprar-hard" @click.prevent="addManyToCart()"> Adicionar</a>
-                            <a href="javascript;" class="btn melhorenvio"  @click.prevent="openMultiplePaymentSelector()"> Pagar </a>
+                            <!-- <span>SELECIONADOS:</span>-->
+                            <a href="javascript:void(0);" class="btn filter-advance"> Filtro avançado </a>
+                            <!--<a href="javascript;" class="btn comprar-hard" @click.prevent="addManyToCart()"> Adicionar</a>
+                            <a href="javascript;" class="btn melhorenvio" @click.prevent="openMultiplePaymentSelector()"> Pagar </a>
                             <a href="javascript;" class="btn imprimir" @click.prevent="PrintMultiple()"> Imprimir </a> -->
                         </td>
                         <td>
-                            Data </br>  
+                            Período </br>  
                             <select class="filter-time">
                                 <option>Selecione uma opção</option>
                                 <option <?php if ($_GET['time'] == 'all' ) { echo 'selected'; } ?> value="all">Todos</option>
@@ -342,6 +358,8 @@ $statusTrackingApi = wpmelhorenvio_getStatusOrder($statusTrackingId);
                                 <option <?php if ($_GET['time'] == 'month') { echo 'selected'; } ?> value="month">Último mês</option>
                                 <option <?php if ($_GET['time'] == 'year') { echo 'selected'; } ?> value="year">último ano</option>
                             </select>
+                        </td>
+                        <td>
                         </td>
                         <td>
                             Status
@@ -433,6 +451,81 @@ $statusTrackingApi = wpmelhorenvio_getStatusOrder($statusTrackingId);
                         <button type="submit" class="btn getFormValues" >Atualizar</button>
                     </div>
                 </form>                
+            </div>
+        </div>
+
+        <div class="modal modalFilterAdvance" style="height:auto; display:none">
+            <h1>Filtro de pedidos</h1>
+            <div class="wpme_wrapper_center">
+                
+                <div class="form update-order">
+
+                    <fieldset>
+                        <label>Status do Pedido (WooCommerce)</label>
+                        <select class="status-wc-advance input-advance ">
+                            <!-- <option <?php if ($_GET['status'] == 'all') { echo 'selected'; } ?> value="all">Todos</option> -->
+                            <?php foreach (wc_get_order_statuses() as $status => $name ) { $status = str_replace('wc-', '', $status);  ?>
+                                <option 
+                                    <?php 
+                                        if ($_GET['status'] == $status) { echo 'selected'; } 
+                                        if (!isset($_GET['status']) && $status == 'processing') { echo 'selected';  }
+                                    ?>  
+                                        value="<?php echo $status ?>"><?php echo $name ?></option>
+                            <?php } ?>
+                        </select>
+                    </fieldset>
+
+                   <fieldset>
+                        <label>Status da Etiqueta (Melhor Envio)</label></br>
+                        <select class="status-me-advance input-advance ">
+                            <!-- <option <?php if ($_GET['status'] == 'all') { echo 'selected'; } ?> value="all">Todos</option> -->
+                            <?php foreach ($tags as $status => $name ) {  if ( empty($name) ) { continue; }  ?>
+                                <option 
+                                    <?php 
+                                        if ($_GET['statusme'] == $status) { echo 'selected'; } 
+                                    ?>  
+                                        value="<?php echo $status ?>"><?php echo $name ?></option>
+                            <?php } ?>
+                        </select>
+                    </fieldset>
+
+                    <fieldset> 
+                        <label>Data início</label></br>
+                        <?php
+                            $date_start = date('Y-m-d');
+                            if (isset($_GET['datestart'])) {
+                                $date_start = $_GET['datestart'];
+                            }
+                        ?>
+                        <input type="date"  name="date_start" class="date-start-advance input-advance" value="<?php echo $date_start ?>" />
+                    </fieldset>
+
+                    <fieldset> 
+                        <label>Data término</label></br>
+                        <?php
+                            $date_end = date('Y-m-d');
+                            if (isset($_GET['dateend'])) {
+                                $date_end = $_GET['dateend'];
+                            }
+                        ?>
+                        <input type="date"  name="date_end" class="date-end-advance" value="<?php echo $date_end; ?>" />
+                    </fieldset>
+
+                    <fieldset> 
+                        <label>Limite</label></br>
+
+                        <?php
+                            $limit = 20;
+                            if (isset($_GET['limit'])) {
+                                $limit = $_GET['limit'];
+                            }
+                        ?>
+                        <input type="number"  name="limit-advance" class="limit-advance" value="<?php echo $limit; ?>" />
+                    </fieldset>
+                    <a class="btn btn-filter-advance" style="cursor:pointer;">Buscar</a>
+                </div>
+                <a class="close-form-filter-advance" href="javascript:void(0);">Fechar</a>
+                
             </div>
         </div>
 
@@ -547,6 +640,19 @@ $statusTrackingApi = wpmelhorenvio_getStatusOrder($statusTrackingId);
         
         jQuery('.closeReload').click(function() {
             location.reload();
+        });
+
+        jQuery('.filter-advance').click(function() {
+            openModalFilterAdvance();
+        });
+
+        jQuery('.close-form-filter-advance').click(function() {
+            jQuery('.mask').hide();
+            jQuery('.modalFilterAdvance').hide();
+        });
+        
+        jQuery('.btn-filter-advance').click(function() {
+            runFilterAdvanced();
         });
 
         function toggleLoader() {
@@ -1135,6 +1241,26 @@ $statusTrackingApi = wpmelhorenvio_getStatusOrder($statusTrackingId);
                 resposta = JSON.parse(response);
                 jQuery('.user-balance').text('R$ ' + resposta.balance);
             });
+        }
+
+        function openModalFilterAdvance() {
+            jQuery('.mask').show();
+            jQuery('.modalFilterAdvance').show();
+        }
+
+        function runFilterAdvanced() {
+
+            var statusWc  = jQuery('.status-wc-advance').val();
+            var statusMe  = jQuery('.status-me-advance').val();
+            var dateStart = jQuery('.date-start-advance').val();
+            var dateEnd   = jQuery('.date-end-advance').val();
+            var limit     = jQuery('.limit-advance').val();
+
+            var url  = window.location.href + '';
+            var urlSplited = url.split('?page=wpmelhorenvio_melhor-envio-dados');
+            var url = urlSplited[0] + '?page=wpmelhorenvio_melhor-envio-dados&status=' + statusWc + '&statusme=' + statusMe + '&datestart=' + dateStart + '&dateend=' + dateEnd + '&limit=' + limit;
+            
+            window.location = url
         }
         
     });

@@ -148,6 +148,35 @@ function wpmelhorenvio_buyShipment(){
 
 }
 
+function wpmelhorenvio_getStatusTags() {
+
+    return [
+        'cart' => 'No carrinho',
+        'paid' => 'Pago',
+        'pending' => 'Aguardando',
+        'waiting' => 'Aguardando aprovação de pagamento',
+        'printed' => 'Impresso'
+    ];
+}
+
+function wpmelhorenvio_getHumanTitle($word, $type) {
+
+    $me =  [
+        'cart' => 'No carrinho',
+        'paid' => 'Pago',
+        'pending' => 'Aguardando',
+        'waiting' => 'Aguardando aprovação de pagamento',
+        'printed' => 'Impresso'
+    ];
+
+    $wc = wc_get_order_statuses();
+
+    if ($type == 'wc') { return $wc['wc-' . $word]; }
+    if ($type == 'me') {  return $me[$word]; }
+
+    return '';
+}
+
 function wpmelhorenvio_getLineItems($orderWc) {
 
     $line_item = [];
