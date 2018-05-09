@@ -86,11 +86,13 @@ function wpmelhorenvio_getAllInfoTrackings($orders, $args = []) {
     foreach ($orders as $item) {
         
         $id = $item->get_id();
+        $mr = get_post_meta($id, 'wpmelhorenvio_getAllInfoTrackings');
 
         $response[$id] = [
             'status_wc'   => $item->get_status(),
             'status_me'   => (isset($statusMe[$id]['status_me'])) ? $statusMe[$id]['status_me'] : null,
             'tracking_id' => (isset($statusMe[$id]['tracking_id'])) ? $statusMe[$id]['tracking_id'] : null,
+            'tracking_mr' => (!empty($mr) ) ? end($mr) : null
         ];
     }
 

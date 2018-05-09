@@ -12,14 +12,6 @@ $orders = wc_get_orders($args);
 $infosTrackings = wpmelhorenvio_getAllInfoTrackings($orders, $args);
 $tags           = wpmelhorenvio_getStatusTags();
 
-// echo '<pre>';
-// var_dump($infosTrackings);
-// die;
-// $statusMeApi       = wpmelhorenvio_data_getAllTrackingsStatusId($orders);
-// $statusMeApiStatus = wpmelhorenvio_data_getAllTrackingsStatus();
-// $statusTrackingId  = wpmelhorenvio_data_getAllTrackingsTrackingId($orders);
-// $statusTrackingApi = wpmelhorenvio_getStatusOrder($statusTrackingId);
-
 ?>
 
 <div id="app">
@@ -72,7 +64,7 @@ $tags           = wpmelhorenvio_getStatusTags();
                 <table>
                     <thead>
                         <tr class="action-line">
-                            <td colspan="7">
+                            <td colspan="5">
                                <!-- <span>SELECIONADOS:</span>-->
                                 <a href="javascript:void(0);" class="btn filter-advance"> Filtro avançado </a>
                                 <!--<a href="javascript;" class="btn comprar-hard" @click.prevent="addManyToCart()"> Adicionar</a>
@@ -243,6 +235,7 @@ $tags           = wpmelhorenvio_getStatusTags();
                                     $status_wc   = $infosTrackings[$id]['status_wc'];
                                     $status_me   = $infosTrackings[$id]['status_me'];
                                     $tracking_id = $infosTrackings[$id]['tracking_id'];
+                                    $tracking_mr = $infosTrackings[$id]['tracking_mr'];
                                 ?>
 
                                 <strong>Status WooCommerce:</strong>
@@ -309,6 +302,26 @@ $tags           = wpmelhorenvio_getStatusTags();
                                     </a>
                                 <?php } ?>
 
+                                <!-- Botão de rastreio -->
+                                <?php if ($status_me == 'printed' && is_null($tracking_mr)) { ?>
+                                    <a href="javascript:void(0);" class="btnTable getTrackingMR" data-tracking="<?php echo $tracking_id; ?>" data-order="<?php echo $order->get_id(); ?>">
+                                        <img alt="Ver rastreio" title="Ver rastreio" src="<?=plugins_url("assets/img/map2.png",__DIR__ )?>" /> 
+                                    </a>
+                                <?php } ?>
+
+                                <?php if (!is_null($tracking_mr)) { ?>
+                                    <a href="<?php echo 'https://www.melhorrastreio.com.br/rastreio/' . $tracking_mr;  ?>" class="btnTable" target="_blank">
+                                        <img alt="Ver rastreio" title="Ver rastreio" src="<?=plugins_url("assets/img/map2.png",__DIR__ )?>" /> 
+                                    </a>
+                                <?php  } ?>
+                                    
+                                 <!-- Botão de atualizar cotação -->
+                                 <?php if ($status_me == 'waiting') { ?>
+                                    <a href="javascript:void(0);" class="btnTable updateQuotation" data-order="<?php echo $order->get_id(); ?>" data-order="<?php echo $order->get_id(); ?>">
+                                        <img alt="Atualizar cotação" title="Atualizar cotação" src="<?=plugins_url("assets/img/ico_refresh.png",__DIR__ )?>" /> 
+                                    </a>
+                                <?php } ?>
+
                                 <!-- Botão de excluir o item -->
                                 <?php if ( ($status_me == 'cart' || $status_me == 'waiting' || $status_me != 'printed') && (!is_null($status_me) && $status_me != 'removed' ) ) {  ?>
                                     <a href="javascript:void(0);" data-order="<?php echo $order->get_id(); ?>"  data-tracking="<?php echo $tracking_id; ?>" class="btnTable cancelar removeFromCart">
@@ -316,25 +329,14 @@ $tags           = wpmelhorenvio_getStatusTags();
                                     </a>
                                 <?php } ?>
                                 
-                                <!-- Botão de atualizar cotação -->
-                                <?php if ($status_me == 'waiting') { ?>
-                                    <a href="javascript:void(0);" class="btnTable updateQuotation" data-order="<?php echo $order->get_id(); ?>" >
-                                        <img alt="Atualizar cotação" title="Atualizar cotação" src="<?=plugins_url("assets/img/ico_refresh.png",__DIR__ )?>" /> 
-                                    </a>
-                                <?php } ?>
-                               
                                 <!-- <a href="javascript:void(0);" class="btnTable cancelar openCancelTicketConfirmer" data-order="<?php echo $order->get_id(); ?>" data-tracking="<?php echo $tracking_id; ?>">
                                     <img alt="Cancelar" title="Cancelar" src="<?=plugins_url("assets/img/excluir.svg",__DIR__ )?>" />
                                 </a> -->
                                 <!-- <a href="javascript:void(0);"  class="btnTable cancelar openCancelTicketConfirmer" data-order="<?php echo $order->get_id(); ?>" data-tracking="<?php echo $tracking_id; ?>">
                                     <img alt="Cancelar pagamento" title="Cancelar pagamento" src="<?=plugins_url("assets/img/excluir.svg",__DIR__ )?>" />
                                 </a> -->
-
-                                <!--<template>
-                                        <a href="javascript;" class="btnTable" @click.prevent="getTrackingMR(pedido)">
-                                            <img alt="Ver rastreio" title="Ver rastreio" src="<?=plugins_url("assets/img/map2.png",__DIR__ )?>" /> 
-                                        </a>
-                                </template> -->
+                        
+                                
                             </td>
                         </tr>
                     <?php } ?>
@@ -653,6 +655,13 @@ $tags           = wpmelhorenvio_getStatusTags();
         
         jQuery('.btn-filter-advance').click(function() {
             runFilterAdvanced();
+        });
+
+        jQuery('.getTrackingMR').click(function() {
+            toggleLoader();
+            var tracking_id = jQuery(this).data('tracking');
+            var order_id = jQuery(this).data('order');
+            getTrackingMr(order_id, tracking_id);
         });
 
         function toggleLoader() {
@@ -1145,6 +1154,28 @@ $tags           = wpmelhorenvio_getStatusTags();
                 toggleLoader();
                 window.open(resposta.url,'_blank');
             });
+
+        }
+        
+        function getTrackingMr(order_id, tracking_id) {
+
+            var data = {
+                action: 'wpmelhorenvio_ajax_getTrackingApiMR',
+                tracking: tracking_id,
+                order_id: order_id,
+                security: '<?php echo wp_create_nonce( "wpmelhorenvio_action" ); ?>'
+            };
+            jQuery.post(ajaxurl,data,function(response){
+                resposta = JSON.parse(response);
+                toggleLoader();
+                if (resposta.error) {
+                    showMessageModal("Ocorreu um erro",  resposta.message);
+                    return;
+                }
+
+                window.open('https://www.melhorrastreio.com.br/rastreio/' + resposta,'_blank');
+            });
+            toggleLoader();
         }
 
         function payTicket(order_id, tracking_id) {

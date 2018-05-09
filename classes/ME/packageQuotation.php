@@ -46,8 +46,7 @@ function wpmelhorenviopackage_getPackageInternal($package = [], $service, $ar = 
             "postal_code" => json_decode($address)->postal_code
         ],
         'to' => [
-            // 'postal_code' => $package['destination']['postcode']
-            'postal_code' => $woocommerce->customer->get_shipping_postcode()
+            'postal_code' => $package['destination']['postcode']
         ],
         'products' => $products,
         'options' => [
@@ -105,7 +104,7 @@ function wpmelhorenvio_getPackageDefault() {
     $package = [
         'width'  => $saved_optionals->comprimento_padrao,
         'height' => $saved_optionals->altura_padrao,
-        'lenght' => $saved_optionals->largura_padrao,
+        'length' => $saved_optionals->largura_padrao,
         'weight' => $saved_optionals->peso_padrao
     ];
 

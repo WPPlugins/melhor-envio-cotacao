@@ -583,7 +583,7 @@ function wpmelhorenvio_getStatusOrder($trackings){
 
 function wpmelhorenvio_getTrackingApiMR() {
 
-    if (!$_POST['order']) {
+    if (!$_POST['tracking'] || !$_POST['order_id']) {
         return 0;
     }
 
@@ -598,14 +598,19 @@ function wpmelhorenvio_getTrackingApiMR() {
     );
 
     $client = new WP_Http();
-    $resp = $client->get('https://www.melhorenvio.com.br/api/v2/me/orders/search?q=' . $_POST['order'], $params);
+    $resp = $client->get('https://www.melhorenvio.com.br/api/v2/me/orders/search?q=' . $_POST['tracking'], $params);
     $data = end(json_decode($resp['body']));
 
-    if (empty($data->tracking)) {
-        return 0;
+    if (is_null($data->tracking)) {
+        $return = [
+            'error' => true,
+            'message' => 'Etiqueta ainda não postada, tente novamente mais tarde'
+        ];
+
+        return json_encode($return);
     }
-    
-    add_post_meta($_POST['id'], 'wpmelhorenvio_tracking_melhor_rastreio', $data->tracking);
+
+    add_post_meta($_POST['order_id'], 'wpmelhorenvio_getAllInfoTrackings', $data->tracking, true);
     return $data->tracking;
 }
 

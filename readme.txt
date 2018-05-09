@@ -50,9 +50,9 @@ Para habilitar a sua conta é necessário se cadastrar no site do Melhor Envio, 
 
 == Changelog ==
 
-= 1.3.1 =
+= 1.3.2 =
 
-* Filtros por dias e status de etiquetas
+* Coreções
 
 
 == Notas de Atualização ==
