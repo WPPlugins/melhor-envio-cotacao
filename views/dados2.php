@@ -7,6 +7,8 @@ include_once plugin_dir_path(__FILE__). '../classes/ME/args.php';
 include_once plugin_dir_path(__FILE__). '../classes/ME/tracking.php'; 
 
 $args = wpmelhorenvio_mountArgsGetOrders($_GET);
+
+
 $orders = wc_get_orders($args);
 
 $infosTrackings = wpmelhorenvio_getAllInfoTrackings($orders, $args);
@@ -72,12 +74,12 @@ $tags           = wpmelhorenvio_getStatusTags();
                                 <a href="javascript;" class="btn imprimir" @click.prevent="PrintMultiple()"> Imprimir </a> -->
                             </td>
                             <td>
-                                Data
+                                Perído
                                 <select class="filter-time">
                                     <option>Selecione uma opção</option>
                                     <option <?php if ($_GET['time'] == 'all') { echo 'selected'; } ?> value="all">Todos</option>
-                                    <option <?php if ($_GET['time'] == 'day') { echo 'selected'; } ?> value="day">Hoje</option>
-                                    <option <?php if ($_GET['time'] == 'week' || !isset($_GET['time'])) { echo 'selected'; } ?> value="week">Última semana</option>
+                                    <option <?php if ($_GET['time'] == 'day' || !isset($_GET['time'])) { echo 'selected'; } ?> value="day">Hoje</option>
+                                    <option <?php if ($_GET['time'] == 'week') { echo 'selected'; } ?> value="week">Última semana</option>
                                     <option <?php if ($_GET['time'] == 'month') { echo 'selected'; } ?> value="month">Último mês</option>
                                     <option <?php if ($_GET['time'] == 'year') { echo 'selected'; } ?> value="year">último ano</option>
                                 </select>
@@ -120,8 +122,8 @@ $tags           = wpmelhorenvio_getStatusTags();
                             <select class="filter-time">
                                 <option>Selecione uma opção</option>
                                 <option <?php if ($_GET['time'] == 'all') { echo 'selected'; } ?> value="all">Todos</option>
-                                <option <?php if ($_GET['time'] == 'day') { echo 'selected'; } ?> value="day">Hoje</option>
-                                <option <?php if ($_GET['time'] == 'week' || !isset($_GET['time'])) { echo 'selected'; } ?> value="week">Última semana</option>
+                                <option <?php if ($_GET['time'] == 'day' || !isset($_GET['time'])) { echo 'selected'; } ?> value="day">Hoje</option>
+                                <option <?php if ($_GET['time'] == 'week') { echo 'selected'; } ?> value="week">Última semana</option>
                                 <option <?php if ($_GET['time'] == 'month') { echo 'selected'; } ?> value="month">Último mês</option>
                                 <option <?php if ($_GET['time'] == 'year') { echo 'selected'; } ?> value="year">último ano</option>
                             </select>
@@ -354,9 +356,9 @@ $tags           = wpmelhorenvio_getStatusTags();
                             Período </br>  
                             <select class="filter-time">
                                 <option>Selecione uma opção</option>
-                                <option <?php if ($_GET['time'] == 'all' ) { echo 'selected'; } ?> value="all">Todos</option>
-                                <option <?php if ($_GET['time'] == 'day') { echo 'selected'; } ?> value="day">Hoje</option>
-                                <option <?php if ($_GET['time'] == 'week' || !isset($_GET['time'])) { echo 'selected'; } ?> value="week">Última semana</option>
+                                <option <?php if ($_GET['time'] == 'all') { echo 'selected'; } ?> value="all">Todos</option>
+                                <option <?php if ($_GET['time'] == 'day' || !isset($_GET['time'])) { echo 'selected'; } ?> value="day">Hoje</option>
+                                <option <?php if ($_GET['time'] == 'week') { echo 'selected'; } ?> value="week">Última semana</option>
                                 <option <?php if ($_GET['time'] == 'month') { echo 'selected'; } ?> value="month">Último mês</option>
                                 <option <?php if ($_GET['time'] == 'year') { echo 'selected'; } ?> value="year">último ano</option>
                             </select>

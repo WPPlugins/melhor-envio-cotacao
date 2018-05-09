@@ -31,7 +31,7 @@ function wpmelhorenvio_mountArgsGetOrders($data) {
     }
 
     if (empty($data['time']) && !isset($data['datestart'])) {
-        $args['time'] = 'week';
+        $args['date_after'] = wpmelhorenvio_getDateInPast('day');
     }
 
     if (!empty($data['datestart']) && !empty($data['dateend']) ) {
@@ -42,7 +42,7 @@ function wpmelhorenvio_mountArgsGetOrders($data) {
     if (isset($data['time'])) {
         $args['date_after'] = wpmelhorenvio_getDateInPast($data['time']);
     }
-    
+
     return $args;
 }
 
