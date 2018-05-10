@@ -14,6 +14,8 @@ function wpmelhorenviopackage_getPackageInternal($package = [], $service, $ar = 
     $valorTotal = 0;
     $qtsCart = wpmelhorenvio_getQuantityProductsInCart();
     $packageDefault = wpmelhorenvio_getPackageDefault();
+    $weight_unit = get_option('woocommerce_weight_unit');
+    
 
     foreach ($package['contents'] as $item_id => $item) {
 
@@ -26,9 +28,18 @@ function wpmelhorenviopackage_getPackageInternal($package = [], $service, $ar = 
 
         $price = round(($_product->get_price() * $quantity), 2);
 
+        $weight = $_product->get_weight();
+        if (empty($_product->get_weight())) {
+            $weight = $packageDefault['weight']/1000;
+        }
+
+        if ($weight_unit != 'kg' && !empty($_product->get_weight())) {
+            $weight = $weight / 1000;
+        }
+
         $products[] = [
             'id'       => $_product->get_id(),
-            'weight'   => !empty($_product->get_weight()) ? $_product->get_weight() : $packageDefault['weight'],
+            'weight'   => $weight,
             'width'    => !empty($_product->get_width()) ? $_product->get_width() : $packageDefault['width'],
             'height'   => !empty($_product->get_height()) ? $_product->get_height() : $packageDefault['height'],
             'length'   => !empty($_product->get_length()) ? $_product->get_length() : $packageDefault['length'],

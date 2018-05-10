@@ -6,11 +6,8 @@ include_once plugin_dir_path(__FILE__). '../classes/ME/docs.php';
 include_once plugin_dir_path(__FILE__). '../classes/ME/args.php'; 
 include_once plugin_dir_path(__FILE__). '../classes/ME/tracking.php'; 
 
-$args = wpmelhorenvio_mountArgsGetOrders($_GET);
-
-
-$orders = wc_get_orders($args);
-
+$args           = wpmelhorenvio_mountArgsGetOrders($_GET);
+$orders         = wc_get_orders($args);
 $infosTrackings = wpmelhorenvio_getAllInfoTrackings($orders, $args);
 $tags           = wpmelhorenvio_getStatusTags();
 
@@ -22,7 +19,6 @@ $tags           = wpmelhorenvio_getStatusTags();
     </div>
 
     <div class="content" style="display:block;">
-
         <h3>
             <svg class="ico" style="position:absolute; margin-left:40%; z-index:10;" width="150" height="150" viewBox="0 0 150 150" xmlns="http://www.w3.org/2000/svg" stroke="#3598dc ">
                 <g fill="none" fill-rule="evenodd" stroke-width="2">
@@ -62,16 +58,16 @@ $tags           = wpmelhorenvio_getStatusTags();
             </svg>
         </h3>
         <div class="wpme_nothing">
-            <template>
+            <!-- <template>
                 <table>
                     <thead>
                         <tr class="action-line">
                             <td colspan="5">
-                               <!-- <span>SELECIONADOS:</span>-->
+                                <span>SELECIONADOS:</span>
                                 <a href="javascript:void(0);" class="btn filter-advance"> Filtro avançado </a>
-                                <!--<a href="javascript;" class="btn comprar-hard" @click.prevent="addManyToCart()"> Adicionar</a>
+                               <a href="javascript;" class="btn comprar-hard" @click.prevent="addManyToCart()"> Adicionar</a>
                                 <a href="javascript;" class="btn melhorenvio" @click.prevent="openMultiplePaymentSelector()"> Pagar </a>
-                                <a href="javascript;" class="btn imprimir" @click.prevent="PrintMultiple()"> Imprimir </a> -->
+                                <a href="javascript;" class="btn imprimir" @click.prevent="PrintMultiple()"> Imprimir </a> 
                             </td>
                             <td>
                                 Perído
@@ -103,7 +99,7 @@ $tags           = wpmelhorenvio_getStatusTags();
                     </thead>
                 </table>
                 <h3> Ainda não há nenhum pedido por aqui...</h3>
-            </template>
+            </template> -->
         </div>
 
         <div v-else class="table-pedidos">
@@ -111,10 +107,10 @@ $tags           = wpmelhorenvio_getStatusTags();
                 <thead>
                     <tr class="action-line">
                         <td colspan="5">
-                            <!-- <span>SELECIONADOS:</span>-->
+                            <span>SELECIONADOS:</span>
                             <a href="javascript:void(0);" class="btn filter-advance"> Filtro avançado </a>
-                            <!--<a href="javascript;" class="btn comprar-hard" @click.prevent="addManyToCart()"> Adicionar</a>
-                            <a href="javascript;" class="btn melhorenvio" @click.prevent="openMultiplePaymentSelector()"> Pagar </a>
+                            <!-- <a href="javascript:void(0);" class="btn comprar-hard addManyToCart"> Adicionar</a> -->
+                            <!--<a href="javascript;" class="btn melhorenvio" @click.prevent="openMultiplePaymentSelector()"> Pagar </a>
                             <a href="javascript;" class="btn imprimir" @click.prevent="PrintMultiple()"> Imprimir </a> -->
                         </td>
                         <td>
@@ -149,7 +145,7 @@ $tags           = wpmelhorenvio_getStatusTags();
                     </tr>
 
                     <tr class="header-line">
-                        <th width="10px"><input type="checkbox"></th>
+                        <th width="10px"><!--<input type="checkbox">--></th>
                         <th width="50px"><span>Pedido</span></th>
                         <th width="50px"><span>Data</span></th>
                         <th width="150px"><span>Destinatário</span></th>
@@ -181,9 +177,18 @@ $tags           = wpmelhorenvio_getStatusTags();
                         <input type="hidden" class="client_state_register_<?php echo $index; ?>" value="<?php echo $wcOrder->billing_ie; ?>" />
                         <input type="hidden" class="client_note_<?php echo $index; ?>" value="<?php echo $wcOrder->get_customer_note; ?>" />
                         <input type="hidden" class="products_<?php echo $index; ?>" value="<?php echo $lineItems; ?>" />
+
+                        <?php
+                            $id          = $order->get_id();
+                            $status_wc   = $infosTrackings[$id]['status_wc'];
+                            $status_me   = $infosTrackings[$id]['status_me'];
+                            $tracking_id = $infosTrackings[$id]['tracking_id'];
+                            $tracking_mr = $infosTrackings[$id]['tracking_mr'];
+                        ?>
+
                         <tr>
                             <td>
-                                <input type="checkbox">
+                                <input type="checkbox" class="check-order" data-tracking="<?php echo $tracking_id; ?>" data-order="<?php echo $id; ?>" data-status="<?php echo $status_me ?>" data-index="<?php echo $index; ?>">
                             </td>
                             <td>
                                 <?php $link = '/wp-admin/post.php?post='.$order->get_id().'&action=edit' ?>
@@ -216,30 +221,27 @@ $tags           = wpmelhorenvio_getStatusTags();
                                 </ul>
                             </td>
                             <td>
-                                <?php $cotacoes = wpmelhorenvio_getQuotation($order->get_id()); ?>
-                                <select class="select select-index-<?php echo $index; ?>">
-                                    <?php foreach ($cotacoes as $cot) {  ?>
-                                        <?php
-                                            if ($cot['selected']) {
-                                                $shippingSelected = $cot['id'];
-                                            }
-                                        ?>
-                                        <option value="<?php echo $cot['id'] ?>"  <?php if ($cot['selected']){ echo 'selected'; } ?> >
-                                            <?php  echo $cot['name'] . ' | ' . $cot['delivery_time'] . ' dias | ' . $cot['currency'] . ' ' . $cot['price']; ?>
-                                        </option>
-                                    <?php } ?>
-                                </select>
+                                <?php if (!is_null($status_me) && $status_me != 'removed') { ?>
+                                    <strong>Ordem ID:</strong></br>
+                                    <?php echo $tracking_id; ?>
+                                <?php }else { ?>
+                                    <?php $cotacoes = wpmelhorenvio_getQuotation($order->get_id()); ?>
+                                    <select class="select select-index-<?php echo $index; ?>">
+                                        <?php foreach ($cotacoes as $cot) {  ?>
+                                            <?php
+                                                if ($cot['selected']) {
+                                                    $shippingSelected = $cot['id'];
+                                                }
+                                            ?>
+                                            <option value="<?php echo $cot['id'] ?>"  <?php if ($cot['selected']){ echo 'selected'; } ?> >
+                                                <?php  echo $cot['name'] . ' | ' . $cot['delivery_time'] . ' dias | ' . $cot['currency'] . ' ' . $cot['price']; ?>
+                                            </option>
+                                        <?php } ?>
+                                    </select>
+                                <?php } ?>
                             </td>
 
                             <td>
-                                <?php
-                                    $id          = $order->get_id();
-                                    $status_wc   = $infosTrackings[$id]['status_wc'];
-                                    $status_me   = $infosTrackings[$id]['status_me'];
-                                    $tracking_id = $infosTrackings[$id]['tracking_id'];
-                                    $tracking_mr = $infosTrackings[$id]['tracking_mr'];
-                                ?>
-
                                 <strong>Status WooCommerce:</strong>
                                 <span><?php echo wpmelhorenvio_getHumanTitle($status_wc, 'wc'); ?></span></br>
                                             
@@ -346,11 +348,11 @@ $tags           = wpmelhorenvio_getStatusTags();
                 <tfoot>
                     <tr class="action-line">
                         <td colspan="5">
-                            <!-- <span>SELECIONADOS:</span>-->
+                        <span>SELECIONADOS:</span>
                             <a href="javascript:void(0);" class="btn filter-advance"> Filtro avançado </a>
-                            <!--<a href="javascript;" class="btn comprar-hard" @click.prevent="addManyToCart()"> Adicionar</a>
-                            <a href="javascript;" class="btn melhorenvio" @click.prevent="openMultiplePaymentSelector()"> Pagar </a>
-                            <a href="javascript;" class="btn imprimir" @click.prevent="PrintMultiple()"> Imprimir </a> -->
+                            <!-- <a href="javascript:void(0);" class="btn comprar-hard addManyToCart"> Adicionar</a>
+                            <a href="javascript:void(0);" class="btn melhorenvio openMultiplePaymentSelector"> Pagar </a> -->
+                            <!--<a href="javascript;" class="btn imprimir" @click.prevent="PrintMultiple()"> Imprimir </a> -->
                         </td>
                         <td>
                             Período </br>  
@@ -666,6 +668,10 @@ $tags           = wpmelhorenvio_getStatusTags();
             getTrackingMr(order_id, tracking_id);
         });
 
+        jQuery('.addManyToCart').click(function() {
+            addManyOrders();
+        });
+
         function toggleLoader() {
             var visib = jQuery('.mask').css('display');
             if (visib == 'none') {
@@ -912,6 +918,52 @@ $tags           = wpmelhorenvio_getStatusTags();
         function addCart(index) {
 
             toggleLoader();
+            var data = getDataToSendCart(index);
+            jQuery.post(ajaxurl, data, function(response) {
+
+                resposta = JSON.parse(response);
+                toggleLoader();
+
+                if (resposta.errors) {
+                    if (resposta.errors.agency) {
+
+                        console.log(resposta.errors.agency);
+                        showMessageModal('Erro', 'Agência invalida', true);
+                        return;
+                    }
+                }
+
+                if (resposta.error) {
+                    showMessageModal('Erro', resposta.error, true);
+                    return;
+                }
+
+                if(typeof resposta.id != 'undefined'){
+                    showMessageModal('Sucesso!', 'Envio adicionado ao carrinho', true);
+                    updateStatus(data.id, resposta.id, 'cart');
+                    return;
+                }
+                else {
+                    if(resposta.errors && typeof resposta.errors['options.invoice.key'] !== 'undefined') {
+                        showMessageModal('Não foi possível adicionar item ao carrinho!', 'Verificar o número da chave da NF', true);
+                        return;
+                    }
+
+                    if(resposta.errors &&  typeof resposta.errors['options.invoice.number']  !== 'undefined') {
+                        showMessageModal('Não foi possível adicionar item ao carrinho!', 'Infelizmente não foi possível adicionar este item ao seu carrinho', true);
+                        return;
+                    }
+                    else {
+                        showMessageModal('Não foi possível adicionar item ao carrinho!', 'Infelizmente não foi possível adicionar este item ao seu carrinho', true);
+                        return;
+                    }
+                }
+            });
+            
+        }
+
+
+        function getDataToSendCart(index) {
 
             var shippingSelected  = getShippingSelected(index);
             var order_id          = getOrderId(index);
@@ -1023,51 +1075,10 @@ $tags           = wpmelhorenvio_getStatusTags();
                         agency: agency.agency
                     }
                 }
-
-                jQuery.post(ajaxurl, data, function(response) {
-
-                    resposta = JSON.parse(response);
-                    
-                    console.log(resposta);
-
-                    toggleLoader();
-
-                    if (resposta.errors) {
-                        if (resposta.errors.agency) {
-
-                            console.log(resposta.errors.agency);
-                            showMessageModal('Erro', 'Agência invalida', true);
-                            return;
-                        }
-                    }
-
-                    if (resposta.error) {
-                        showMessageModal('Erro', resposta.error, true);
-                        return;
-                    }
-
-                    if(typeof resposta.id != 'undefined'){
-                        showMessageModal('Sucesso!', 'Envio adicionado ao carrinho', true);
-                        updateStatus(data.id, resposta.id, 'cart');
-                        return;
-                    }
-                    else {
-                        if(resposta.errors && typeof resposta.errors['options.invoice.key'] !== 'undefined') {
-                            showMessageModal('Não foi possível adicionar item ao carrinho!', 'Verificar o número da chave da NF', true);
-                            return;
-                        }
-
-                        if(resposta.errors &&  typeof resposta.errors['options.invoice.number']  !== 'undefined') {
-                            showMessageModal('Não foi possível adicionar item ao carrinho!', 'Infelizmente não foi possível adicionar este item ao seu carrinho', true);
-                            return;
-                        }
-                        else {
-                            showMessageModal('Não foi possível adicionar item ao carrinho!', 'Infelizmente não foi possível adicionar este item ao seu carrinho', true);
-                            return;
-                        }
-                    }
-                });
             }
+            
+            return data;
+
         }
 
         function removeCart(order_id, tracking_id) {
@@ -1294,6 +1305,61 @@ $tags           = wpmelhorenvio_getStatusTags();
             var url = urlSplited[0] + '?page=wpmelhorenvio_melhor-envio-dados&status=' + statusWc + '&statusme=' + statusMe + '&datestart=' + dateStart + '&dateend=' + dateEnd + '&limit=' + limit;
             
             window.location = url
+        }
+
+        function getAllChecked() {
+
+            var response = [];
+            jQuery(".check-order:checked").each(function() {
+                response.push({
+                    'order_id'   : jQuery(this).data('order'),
+                    'tracking_id': jQuery(this).data('tracking'),
+                    'status'     : jQuery(this).data('status'),
+                    'index'      : jQuery(this).data('index')
+                });
+            });
+
+            return response;
+        }
+
+        function addManyOrders() {
+
+            var orders  = getAllChecked();
+            var errors  = [];
+            var results = [];
+            var key     = 0;
+
+            for (i=0; i<orders.length; i++) {
+
+                if (orders[i].status && orders[i].status != 'removed') {
+                    continue;
+                }
+
+                var data = getDataToSendCart(orders[i].index);
+                jQuery.post(ajaxurl, data, function(response) {
+
+                    response = JSON.parse(response);
+                    if (response.error) {
+                        errors.push({
+                            'order_id' : orders[key].order_id,
+                            'message'  : response.error
+                        });
+                        return;
+                    }
+
+                    results.push({
+                        'order_id'    : orders[key].order_id,
+                        'tracking_id' : response.id
+                    });
+
+                    key++;
+                });
+
+            }
+
+            console.log(errors);
+            console.log(results);
+
         }
         
     });
