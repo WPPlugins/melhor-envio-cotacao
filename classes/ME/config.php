@@ -100,6 +100,11 @@ function wpmelhorenvio_getApiCompanyAdresses(){
         'Accept'=>'application/json',
         'Authorization' => 'Bearer '.$token]);
     $client = new WP_Http();
+
+    if (!is_array($companies['data'])) {
+        return [];
+    }
+
     foreach ($companies['data'] as $company){
         $response = $client->get('https://www.melhorenvio.com.br/api/v2/me/companies/'.$company->id.'/addresses',$params);
         if( $response instanceof WP_Error){

@@ -133,7 +133,7 @@ if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', g
 							'description' => 'Digite um valor, por exemplo: 2.50, ou uma porcentagem, por exemplo, 5%. Deixe em branco para desabilitar',
 							'desc_tip'    => true,
 							'label'   => 'Porcentagem de lucro',
-							'default' => (get_option('woocommerce_sedex_pl_custom_shipping')) ? get_option('woocommerce_sedex_pl_custom_shipping') : 0
+							'default' => (get_option('woocommerce_sedex_pl_custom_shipping') !== false) ? get_option('woocommerce_sedex_pl_custom_shipping') : 0
 						),
 					);
 				}   
@@ -142,11 +142,13 @@ if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', g
 	}
 	
 	function update_option_value_sedex($key, $value) {
+
 		$option = get_option($key);
-		if (!$option) {
+		if ($option === false) {
 			return  add_option($key, $value, true);
 		}
 		return update_option($key, $value, true);
+
 	}
 
 	function get_use_ar_sedex() {

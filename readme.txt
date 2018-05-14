@@ -50,9 +50,9 @@ Para habilitar a sua conta é necessário se cadastrar no site do Melhor Envio, 
 
 == Changelog ==
 
-= 1.3.4 =
+= 1.3.5 =
 
-* Identificação de embalgem (Kg ou g)
+* Correções de bugs
 
 
 == Notas de Atualização ==

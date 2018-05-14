@@ -196,7 +196,7 @@ if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', g
 
 	function update_option_value_jamef($key, $value) {
 		$option = get_option($key);
-		if (!$option) {
+		if ($option === false) {
 			return  add_option($key, $value, true);
 		}
 		return update_option($key, $value, true);

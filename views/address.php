@@ -72,6 +72,10 @@
 
     $company_addresses = wpmelhorenvio_getApiCompanyAdresses();
 
+    if (!is_array($addresses['data'])) {
+        return;
+    }
+
     $addresses['data'] = array_merge($addresses['data'],$company_addresses);
 
     $saved_address = json_decode(str_replace("\\" ,"", get_option('wpmelhorenvio_address')));

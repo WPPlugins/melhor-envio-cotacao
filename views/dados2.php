@@ -13,6 +13,13 @@ $tags           = wpmelhorenvio_getStatusTags();
 
 ?>
 
+<style>
+    .imgBtnSmall {
+        width: 20px!important;
+        height: 20px!important;
+    }
+</style>
+
 <div id="app">
 
     <div class="loader" style="display:none;">
@@ -109,9 +116,9 @@ $tags           = wpmelhorenvio_getStatusTags();
                         <td colspan="5">
                             <span>SELECIONADOS:</span>
                             <a href="javascript:void(0);" class="btn filter-advance"> Filtro avançado </a>
-                            <!-- <a href="javascript:void(0);" class="btn comprar-hard addManyToCart"> Adicionar</a> -->
-                            <!--<a href="javascript;" class="btn melhorenvio" @click.prevent="openMultiplePaymentSelector()"> Pagar </a>
-                            <a href="javascript;" class="btn imprimir" @click.prevent="PrintMultiple()"> Imprimir </a> -->
+                            <a href="javascript:void(0);" class="btn comprar-hard addManyToCart"> Adicionar</a>
+                            <!-- <a href="javascript:void(0);" class="btn melhorenvio openMultiplePaymentSelector"> Pagar </a> -->
+                            <!--<a href="javascript;" class="btn imprimir" @click.prevent="PrintMultiple()"> Imprimir </a> -->
                         </td>
                         <td>
                             Período </br>
@@ -145,7 +152,7 @@ $tags           = wpmelhorenvio_getStatusTags();
                     </tr>
 
                     <tr class="header-line">
-                        <th width="10px"><!--<input type="checkbox">--></th>
+                        <th width="10px"><input class="mark-all-radios" type="checkbox"></th>
                         <th width="50px"><span>Pedido</span></th>
                         <th width="50px"><span>Data</span></th>
                         <th width="150px"><span>Destinatário</span></th>
@@ -277,59 +284,58 @@ $tags           = wpmelhorenvio_getStatusTags();
                                 </label>
                             </td>
                             <td>
-                                
                                 <!-- Botão de editar o pedido -->
                                 <?php if (is_null($status_me) || $status_me == 'removed') { ?>
                                     <a href="javascript:void(0)" class="btnTable comprar toogleFormModal" data-index="<?php echo $index; ?>">
-                                        <img alt="Editar informações" title="Editar informações" src="<?=plugins_url("assets/img/editar.svg",__DIR__ )?>" />
+                                        <img class="imgBtnSmall"  alt="Editar informações" title="Editar informações" src="<?=plugins_url("assets/img/editar.svg",__DIR__ )?>" />
                                     </a>
                                 <?php } ?>
                                 
                                 <!-- Botão de adiconar ao carrinho -->
                                 <?php if ( is_null($status_me) || $status_me == 'removed') { ?>
                                     <a href="javascript:void(0);" class="btnTable comprar addToCart" data-index="<?php echo $index; ?>" >
-                                        <img alt="Adicionar ao carrinho" title="Adicionar ao carrinho" src="<?=plugins_url("assets/img/cart-add.svg",__DIR__ )?>" /> 
+                                        <img class="imgBtnSmall" alt="Adicionar ao carrinho" title="Adicionar ao carrinho" src="<?=plugins_url("assets/img/cart-add.svg",__DIR__ )?>" /> 
                                     </a>
                                 <?php } ?>
                                 
                                 <!-- Botão de pagar etiqueta -->
                                 <?php if ($status_me == 'cart') {  ?>
                                     <a href="javascript:void(0);" data-tracking="<?php echo $tracking_id; ?>" data-order="<?php echo $order->get_id(); ?>" data-index="<?php echo $index; ?>" class="btnTable melhorenvio openSinglePaymentSelector">
-                                        <img alt="Pagar" title="Pagar" src="<?=plugins_url("assets/img/pagar.svg",__DIR__ )?>" />
+                                        <img class="imgBtnSmall" alt="Pagar" title="Pagar" src="<?=plugins_url("assets/img/pagar.svg",__DIR__ )?>" />
                                     </a>
                                 <?php } ?>
                     
                                 <!-- Botão de imprimir etiqueta -->
                                 <?php if ($staus_me == 'released' || $status_me == 'printed' || $status_me == 'paid') { ?>
                                     <a href="javascript:void(0);" class="btnTable imprimir printTicket" data-order="<?php echo $order->get_id(); ?>" data-tracking="<?php echo $tracking_id; ?>">
-                                        <img alt="Imprimir etiqueta" title="Imprimir etiqueta" src="<?=plugins_url("assets/img/imprimir.svg",__DIR__ )?>" /> 
+                                        <img class="imgBtnSmall" alt="Imprimir etiqueta" title="Imprimir etiqueta" src="<?=plugins_url("assets/img/imprimir.svg",__DIR__ )?>" /> 
                                     </a>
                                 <?php } ?>
 
                                 <!-- Botão de rastreio -->
                                 <?php if ($status_me == 'printed' && is_null($tracking_mr)) { ?>
                                     <a href="javascript:void(0);" class="btnTable getTrackingMR" data-tracking="<?php echo $tracking_id; ?>" data-order="<?php echo $order->get_id(); ?>">
-                                        <img alt="Ver rastreio" title="Ver rastreio" src="<?=plugins_url("assets/img/map2.png",__DIR__ )?>" /> 
+                                        <img class="imgBtnSmall" alt="Ver rastreio" title="Ver rastreio" src="<?=plugins_url("assets/img/map2.png",__DIR__ )?>" /> 
                                     </a>
                                 <?php } ?>
 
                                 <?php if (!is_null($tracking_mr)) { ?>
                                     <a href="<?php echo 'https://www.melhorrastreio.com.br/rastreio/' . $tracking_mr;  ?>" class="btnTable" target="_blank">
-                                        <img alt="Ver rastreio" title="Ver rastreio" src="<?=plugins_url("assets/img/map2.png",__DIR__ )?>" /> 
+                                        <img class="imgBtnSmall" alt="Ver rastreio" title="Ver rastreio" src="<?=plugins_url("assets/img/map2.png",__DIR__ )?>" /> 
                                     </a>
                                 <?php  } ?>
                                     
                                  <!-- Botão de atualizar cotação -->
                                  <?php if ($status_me == 'waiting') { ?>
                                     <a href="javascript:void(0);" class="btnTable updateQuotation" data-order="<?php echo $order->get_id(); ?>" data-order="<?php echo $order->get_id(); ?>">
-                                        <img alt="Atualizar cotação" title="Atualizar cotação" src="<?=plugins_url("assets/img/ico_refresh.png",__DIR__ )?>" /> 
+                                        <img class="imgBtnSmall" alt="Atualizar cotação" title="Atualizar cotação" src="<?=plugins_url("assets/img/ico_refresh.png",__DIR__ )?>" /> 
                                     </a>
                                 <?php } ?>
 
                                 <!-- Botão de excluir o item -->
                                 <?php if ( ($status_me == 'cart' || $status_me == 'waiting' || $status_me != 'printed') && (!is_null($status_me) && $status_me != 'removed' ) ) {  ?>
                                     <a href="javascript:void(0);" data-order="<?php echo $order->get_id(); ?>"  data-tracking="<?php echo $tracking_id; ?>" class="btnTable cancelar removeFromCart">
-                                        <img alt="Excluir" title="Excluir" src="<?=plugins_url("assets/img/excluir.svg",__DIR__ )?>" />
+                                        <img class="imgBtnSmall" alt="Excluir" title="Excluir" src="<?=plugins_url("assets/img/excluir.svg",__DIR__ )?>" />
                                     </a>
                                 <?php } ?>
                                 
@@ -350,8 +356,8 @@ $tags           = wpmelhorenvio_getStatusTags();
                         <td colspan="5">
                         <span>SELECIONADOS:</span>
                             <a href="javascript:void(0);" class="btn filter-advance"> Filtro avançado </a>
-                            <!-- <a href="javascript:void(0);" class="btn comprar-hard addManyToCart"> Adicionar</a>
-                            <a href="javascript:void(0);" class="btn melhorenvio openMultiplePaymentSelector"> Pagar </a> -->
+                            <a href="javascript:void(0);" class="btn comprar-hard addManyToCart"> Adicionar</a>
+                            <!-- <a href="javascript:void(0);" class="btn melhorenvio openMultiplePaymentSelector"> Pagar </a> -->
                             <!--<a href="javascript;" class="btn imprimir" @click.prevent="PrintMultiple()"> Imprimir </a> -->
                         </td>
                         <td>
@@ -401,7 +407,7 @@ $tags           = wpmelhorenvio_getStatusTags();
                 </label>
 
                 <label>
-                    <input  name="selected_payment_method" type="radio"  value="99">
+                    <input  name="selected_payment_method" type="radio"  checked="checked" value="99">
                     <div class="pgsaldo">
                         <h4>Pagar com Saldo</h4>
                         <p>Saldo <strong class="user-balance"></strong></p>
@@ -531,12 +537,19 @@ $tags           = wpmelhorenvio_getStatusTags();
                     <a class="btn btn-filter-advance" style="cursor:pointer;">Buscar</a>
                 </div>
                 <a class="close-form-filter-advance" href="javascript:void(0);">Fechar</a>
-                
             </div>
         </div>
 
         
         <div class="wpme_message" style="display:none;">
+            <div class="wpme_message_header"></div>
+            <div class="wpme_message_body"></div>
+            <div class="wpme_wrapper_center">
+                <div class="wpme_message_action"><a href="javascript:void(0);" class="closeError closeReload">Fechar</a></div>
+            </div>
+        </div>
+
+        <div class="wpme_message_many" style="display:none;">
             <div class="wpme_message_header"></div>
             <div class="wpme_message_body"></div>
             <div class="wpme_wrapper_center">
@@ -670,6 +683,15 @@ $tags           = wpmelhorenvio_getStatusTags();
 
         jQuery('.addManyToCart').click(function() {
             addManyOrders();
+        });
+        
+        jQuery('.mark-all-radios').click(function() {
+            jQuery('input:checkbox').not(this).prop('checked', this.checked);
+        });
+
+        jQuery('.openMultiplePaymentSelector').click(function() {
+            openModalPayment();
+            payManyOrders();
         });
 
         function toggleLoader() {
@@ -962,7 +984,6 @@ $tags           = wpmelhorenvio_getStatusTags();
             
         }
 
-
         function getDataToSendCart(index) {
 
             var shippingSelected  = getShippingSelected(index);
@@ -1243,6 +1264,7 @@ $tags           = wpmelhorenvio_getStatusTags();
 
         }
 
+
         function updateQuotation(order_id) {
             toggleLoader();
             data = {
@@ -1325,6 +1347,12 @@ $tags           = wpmelhorenvio_getStatusTags();
         function addManyOrders() {
 
             var orders  = getAllChecked();
+            
+            if (orders.length == 0) {
+                alert('É preciso selecionar os pedidos');
+                return;
+            }
+
             var errors  = [];
             var results = [];
             var key     = 0;
@@ -1344,23 +1372,42 @@ $tags           = wpmelhorenvio_getStatusTags();
                             'order_id' : orders[key].order_id,
                             'message'  : response.error
                         });
-                        return;
+                        alert('Ocorreu um erro no pedido (' + orders[key].order_id + '). Erro: ' + response.error);
+
+                    } else {
+                        results.push({
+                            'order_id'    : orders[key].order_id,
+                            'tracking_id' : response.id
+                        });
+                        updateStatus(orders[key].order_id, response.id, 'cart');
                     }
-
-                    results.push({
-                        'order_id'    : orders[key].order_id,
-                        'tracking_id' : response.id
-                    });
-
                     key++;
                 });
 
             }
 
-            console.log(errors);
-            console.log(results);
+            showMessageModal('Sucesso', 'Operação realizada');
+        }   
 
-        }
-        
+        function payManyOrders() {
+
+            openModalPayment();
+            jQuery('.mask').show();
+
+            var paymentMethodSelected = getMethodPaymentselected();
+
+            var orders  = getAllChecked();
+            for (i=0; i<orders.length; i++) {
+                if(orders[i].status != 'cart') {
+                    continue;
+                }
+                
+                // payTicket(order_id, tracking_id);
+                console.log(paymentMethodSelected);
+                console.log(orders[i].order_id);
+                console.log(orders[i].tracking_id);
+            }
+
+        }     
     });
 </script>
