@@ -26,8 +26,13 @@ function wpmelhorenvio_mountArgsGetOrders($data) {
         $args['status'] = 'processing';
     }
 
+    $args['statusme'] = 'paid';
     if (!empty($data['statusme'])) {
         $args['statusme'] = $data['statusme'];
+    }
+
+    if ($data['statusme'] == 'all') {
+        unset($args['statusme']);
     }
 
     if (empty($data['time']) && !isset($data['datestart'])) {
@@ -35,8 +40,8 @@ function wpmelhorenvio_mountArgsGetOrders($data) {
     }
 
     if (!empty($data['datestart']) && !empty($data['dateend']) ) {
-        $args['date_after']  = $data['datestart'] . '00:00:01';
-        $args['date_before'] = $data['dateend'] . '23:59:59';
+        $args['date_after']  = $data['datestart'] . ' 00:00:01';
+        $args['date_before'] = $data['dateend'] . ' 23:59:59';
     }
 
     if (isset($data['time'])) {

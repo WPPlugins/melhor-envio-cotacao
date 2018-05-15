@@ -5,7 +5,7 @@
 Plugin Name: Melhor Envio
 Plugin URI:  http://www.melhorenvio.com.br/integracoes/woocommerce
 Description: Plugin que permite a cotação de fretes utilizando a API do Melhor Envio. Ainda é possível disponibilizar as informações da cotação de frete diretamente para o consumidor final.
-Version:     1.3.5
+Version:     1.3.8
 Author:      Melhor Envio
 Author URI:  https://melhorenvio.com.br/
 License:     GPL2
@@ -23,13 +23,21 @@ if( !class_exists('woocommerce-melhor-envio-integration')):
     include_once plugin_dir_path(__FILE__).'classes/ME/products.php';
     include_once plugin_dir_path(__FILE__).'classes/ME/error.php';
     include_once plugin_dir_path(__FILE__).'classes/ME/docs.php';
-    // include_once plugin_dir_path(__FILE__).'classes/ME/orders2.php';
     include_once plugin_dir_path(__FILE__).'classes/services/JadlogPackage.php';
     include_once plugin_dir_path(__FILE__).'classes/services/JadlogCom.php';
     include_once plugin_dir_path(__FILE__).'classes/services/Jamef.php';
     include_once plugin_dir_path(__FILE__).'classes/services/pac.php';
     include_once plugin_dir_path(__FILE__).'classes/services/sedex.php';
     include_once plugin_dir_path(__FILE__).'classes/services/config.php';
+
+
+    $saved_optionals = json_decode(get_option('wpmelhorenvio_pluginconfig'));
+    if ( $saved_optionals->SDP === true) {
+        global $ewcship_plugin_url, $ewcship_plugin_dir;
+        $ewcship_plugin_dir = dirname(__FILE__) . "/";
+        $ewcship_plugin_url = plugins_url() . "/" . basename($ewcship_plugin_dir) . "/";
+        include_once $ewcship_plugin_dir . 'classes/lib/main.php';
+    }
 
     class woocommercemelhorenviointegration
     {
@@ -158,7 +166,6 @@ if( !class_exists('woocommerce-melhor-envio-integration')):
 
             add_action( 'wp_ajax_wpmelhorenvio_ajax_getBalanceAPI', 'wpmelhorenvio_ajax_getBalanceAPI' );
             function wpmelhorenvio_ajax_getBalanceAPI(){
-                // check_ajax_referer('wpmelhorenvio_read','security');
                 echo wpmelhorenvio_getBalanceAPI();
                 die();
             }

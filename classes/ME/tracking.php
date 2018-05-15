@@ -69,7 +69,7 @@ function wpmelhorenvio_getAllInfoTrackings($orders, $args = []) {
     }
 
     $sql = "SELECT * FROM {$wpdb->prefix}tracking_codes_wpme WHERE order_id IN (" . $ordersId. ") limit " . $limit;
-    if (isset($args['statusme'])) {
+    if (isset($args['statusme']) && $args['statusme'] != 'all') {
         $sql = "SELECT * FROM {$wpdb->prefix}tracking_codes_wpme WHERE order_id IN (" . $ordersId. ") AND status = '". $args['statusme'] ."' limit " . $limit;
     }
 

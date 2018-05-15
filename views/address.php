@@ -41,6 +41,7 @@
             $optionals->VD  = isset($_POST['VD'])? true : false;
             $optionals->MR  = isset($_POST['MR'])? true : false;
             $optionals->AA  = isset($_POST['AA'])? true : false;
+            $optionals->SDP = isset($_POST['SDP'])? true : false;
             $optionals->SSL = isset($_POST['SSL'])? true : false;
 
             $optionals->largura_padrao     = isset($_POST['largura_padrao'])? $_POST['largura_padrao'] : 12;
@@ -190,6 +191,7 @@
                         $saved_optionals->AA = false;
                         $saved_optionals->VD = true;
                         $saved_optionals->SSL = true;
+                        $saved_optionals->SDP = false;
                         $saved_optionals->DE = 0;
                         $saved_optionals->PL = 0;
                         $saved_optionals->largura_padrao = 11;
@@ -238,6 +240,13 @@
 
             </div>
             <hr>
+
+            <h2>Exibir simulação de cotação da tela de detalhes do produto</h2>
+                <div>
+                    <input type="checkbox" class="toggle" id="simulate_detail_product" name="SDP" <?= $saved_optionals->SDP ? "checked" : "" ?>>
+                    <label title="Usar autocomplete de endereço" for="simulate_detail_product">Exibir</label>
+                </div>
+            </br>
             
             <div>
                 <button class="wpme_button" type="submit" name="submit">Salvar e definir métodos de envio</button>

@@ -67,6 +67,7 @@ function wpmelhorenvio_extractDataObject($data, $choosenData) {
                 'selected'      => $selected,
                 'delivery_time' => $item->get_meta_data()['delivery_time'],
                 'currency'      => 'R$',
+                'taxe_extra'    => get_price_extra($item->code),
                 'company' => [
                     'name' => $item->get_meta_data()['company']
                 ]
@@ -129,7 +130,7 @@ function wpmelhorenvio_makeQuotation($order_id) {
             'method_id'     => getnameServiceByCode($shipping_item_obj->id),
             'delivery_time' => calculte_delivery_time_by_service($shipping_item_obj->delivery_time, $shipping_item_obj->id),
             'selected'      => $selected,
-            'currency'    => 'R$',
+            'currency'      => 'R$',
             'company' => [
                 'name' => $shipping_item_obj->company->name
             ]
@@ -413,6 +414,16 @@ function get_option_company($code, $option) {
     }
 
     return false;
+}
+
+function get_price_extra($code) {
+    $prefix = getPrefixServiceByCode($code);
+    $price = get_option('woocommerce_' . $prefix . '_pl_custom_shipping');
+
+    if (!$price) {
+        return 0;
+    }
+    return $price;
 }
 
 function calcute_value_shipping_by_service($price, $code) {

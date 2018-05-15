@@ -8,6 +8,7 @@ include_once plugin_dir_path(__FILE__). '../classes/ME/tracking.php';
 
 $args           = wpmelhorenvio_mountArgsGetOrders($_GET);
 $orders         = wc_get_orders($args);
+
 $infosTrackings = wpmelhorenvio_getAllInfoTrackings($orders, $args);
 $tags           = wpmelhorenvio_getStatusTags();
 
@@ -166,7 +167,7 @@ $tags           = wpmelhorenvio_getStatusTags();
                     <?php foreach ($orders as $index => $order) { ?>
                         <?php
 
-                            if (isset($_GET['statusme']) && $infosTrackings[$order->get_id()]['status_me'] != $_GET['statusme'] ) {
+                            if (isset($_GET['statusme']) && $infosTrackings[$order->get_id()]['status_me'] != $_GET['statusme'] && $_GET['statusme'] != 'all') {
                                 continue;
                             }
 
@@ -241,7 +242,7 @@ $tags           = wpmelhorenvio_getStatusTags();
                                                 }
                                             ?>
                                             <option value="<?php echo $cot['id'] ?>"  <?php if ($cot['selected']){ echo 'selected'; } ?> >
-                                                <?php  echo $cot['name'] . ' | ' . $cot['delivery_time'] . ' dias | ' . $cot['currency'] . ' ' . $cot['price']; ?>
+                                                <?php  echo $cot['name'] . ' | ' . $cot['delivery_time'] . ' dias | ' . $cot['currency'] . ' ' . ($cot['price'] - $cot['taxe_extra']); ?>
                                             </option>
                                         <?php } ?>
                                     </select>
@@ -471,33 +472,29 @@ $tags           = wpmelhorenvio_getStatusTags();
             <div class="wpme_wrapper_center">
                 
                 <div class="form update-order">
-
                     <fieldset>
                         <label>Status do Pedido (WooCommerce)</label>
                         <select class="status-wc-advance input-advance ">
-                            <!-- <option <?php if ($_GET['status'] == 'all') { echo 'selected'; } ?> value="all">Todos</option> -->
                             <?php foreach (wc_get_order_statuses() as $status => $name ) { $status = str_replace('wc-', '', $status);  ?>
                                 <option 
                                     <?php 
                                         if ($_GET['status'] == $status) { echo 'selected'; } 
-                                        if (!isset($_GET['status']) && $status == 'processing') { echo 'selected';  }
                                     ?>  
                                         value="<?php echo $status ?>"><?php echo $name ?></option>
                             <?php } ?>
+                            <option <?php if ($_GET['status'] == 'all') { echo 'selected'; } ?> value="all">Todos</option>
                         </select>
                     </fieldset>
 
                    <fieldset>
                         <label>Status da Etiqueta (Melhor Envio)</label></br>
                         <select class="status-me-advance input-advance ">
-                            <!-- <option <?php if ($_GET['status'] == 'all') { echo 'selected'; } ?> value="all">Todos</option> -->
                             <?php foreach ($tags as $status => $name ) {  if ( empty($name) ) { continue; }  ?>
                                 <option 
-                                    <?php 
-                                        if ($_GET['statusme'] == $status) { echo 'selected'; } 
-                                    ?>  
+                                   
                                         value="<?php echo $status ?>"><?php echo $name ?></option>
                             <?php } ?>
+                            <option  <?php if ($_GET['statusme'] == 'all') { echo 'selected'; } ?>   value="all">Todos</option>
                         </select>
                     </fieldset>
 
