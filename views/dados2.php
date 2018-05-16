@@ -941,12 +941,11 @@ $tags           = wpmelhorenvio_getStatusTags();
             jQuery.post(ajaxurl, data, function(response) {
 
                 resposta = JSON.parse(response);
+
                 toggleLoader();
 
                 if (resposta.errors) {
                     if (resposta.errors.agency) {
-
-                        console.log(resposta.errors.agency);
                         showMessageModal('Erro', 'Agência invalida', true);
                         return;
                     }
@@ -958,8 +957,8 @@ $tags           = wpmelhorenvio_getStatusTags();
                 }
 
                 if(typeof resposta.id != 'undefined'){
-                    showMessageModal('Sucesso!', 'Envio adicionado ao carrinho', true);
                     updateStatus(data.id, resposta.id, 'cart');
+                    showMessageModal('Sucesso!', 'Envio adicionado ao carrinho', true);
                     return;
                 }
                 else {
@@ -1276,13 +1275,13 @@ $tags           = wpmelhorenvio_getStatusTags();
 
         function updateStatus(order_id, tracking_id, status) {
 
-           var data = {
-                    security: '<?php echo wp_create_nonce( "wpmelhorenvio_action" ); ?>',
-                    action: "wpmelhorenvio_ajax_updateStatusData",
-                    tracking_code:tracking_id,
-                    order_id: order_id,
-                    status:status
-                };
+            var data = {
+                security: '<?php echo wp_create_nonce( "wpmelhorenvio_action" ); ?>',
+                action: "wpmelhorenvio_ajax_updateStatusData",
+                tracking_code:tracking_id,
+                order_id: order_id,
+                status:status
+            };
 
             jQuery.post(ajaxurl, data, function(response) {
                 return true;

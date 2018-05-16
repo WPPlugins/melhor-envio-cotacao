@@ -5,7 +5,7 @@
 Plugin Name: Melhor Envio
 Plugin URI:  http://www.melhorenvio.com.br/integracoes/woocommerce
 Description: Plugin que permite a cotação de fretes utilizando a API do Melhor Envio. Ainda é possível disponibilizar as informações da cotação de frete diretamente para o consumidor final.
-Version:     1.3.8
+Version:     1.3.9
 Author:      Melhor Envio
 Author URI:  https://melhorenvio.com.br/
 License:     GPL2
@@ -227,7 +227,6 @@ if( !class_exists('woocommerce-melhor-envio-integration')):
 
             add_action('wp_ajax_wpmelhorenvio_ajax_updateStatusData','wpmelhorenvio_ajax_updateStatusData');
             function wpmelhorenvio_ajax_updateStatusData(){
-                check_ajax_referer('wpmelhorenvio_action','security');
                 echo wpmelhorenvio_updateTrackingData();
                 die();
             }
@@ -309,6 +308,55 @@ if( !class_exists('woocommerce-melhor-envio-integration')):
                     wp_enqueue_script( 'autocomplete-address-script', '/wp-content/plugins/' . $pluginInfoPath . '/assets/js/autocomplete-address-script.js', array( ), '', true );
                 }
             }
+
+            /**
+             * Adds a new column to the "My Orders" table in the account.
+             *
+             * @param string[] $columns the columns in the orders table
+             * @return string[] updated columns
+             */
+            function sv_wc_add_my_account_orders_column( $columns ) {
+
+                $new_columns = array();
+                foreach ( $columns as $key => $name ) {
+
+                    $new_columns[ $key ] = $name;
+                    if ( 'order-status' === $key ) {
+                        $new_columns['tracking-melhor-rastreio'] = 'Rastreio Melhor Envio';
+                    }
+                }
+                return $new_columns;
+            }
+            add_filter( 'woocommerce_my_account_my_orders_columns', 'sv_wc_add_my_account_orders_column' );
+
+            /**
+             * Adds data to the custom "Tracking Melhor Rastreio" column in "My Account > Orders".
+             *
+             * @param \WC_Order $order the order object for the row
+             */
+            function sv_wc_my_orders_melhor_rastreio( $order ) {
+
+                $mr = get_post_meta($order->get_id(), 'wpmelhorenvio_tracking_melhor_rastreio', true);
+                if (!$mr || empty($mr)) {
+
+                    $track_id = get_post_meta($order->get_id(), 'wpmelhor_envio_pedido_id', true);
+                    if (!$track_id) {
+                        echo 'Aguardando código de rastreio';
+                    } else {
+                        $mr = wpmelhorenvio_getTrackingApiMRClient($order->get_id(), $track_id);
+                        if ($mr == 'not found') {
+                            echo 'Aguardando código de rastreio';
+                        } else {
+                            echo '<a href="https://www.melhorrastreio.com.br/rastreio/'. $mr.'" target="_blank">' . $mr . '</a>';
+                        }
+                    }
+                } else {
+                    echo '<a href="https://www.melhorrastreio.com.br/rastreio/'. $mr.'" target="_blank">' . $mr . '</a>';
+                }
+            }
+            add_action( 'woocommerce_my_account_my_orders_column_tracking-melhor-rastreio', 'sv_wc_my_orders_melhor_rastreio' );
+
+
         }
     }
 

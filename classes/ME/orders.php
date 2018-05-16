@@ -470,10 +470,10 @@ function wpmelhorenvio_addTrackingAPI(){
 }
 
 function wpmelhorenvio_updateTrackingData(){
-
     $tracking_code = sanitize_key($_POST['tracking_code']);
     $order_id = sanitize_text_field($_POST['order_id']);
     $status = sanitize_text_field($_POST['status']);
+
     echo json_encode(wpmelhorenvio_data_updateTracking($order_id, $tracking_code,$status));
 }
 
@@ -611,6 +611,34 @@ function wpmelhorenvio_getTrackingApiMR() {
     }
 
     add_post_meta($_POST['order_id'], 'wpmelhorenvio_getAllInfoTrackings', $data->tracking, true);
+    return $data->tracking;
+}
+
+function wpmelhorenvio_getTrackingApiMRClient($order_id, $tracking) {
+
+    $token = get_option('wpmelhorenvio_token');
+    $params = array(
+        'headers'           =>  [
+            'Content-Type'  => 'application/json',
+            'Accept'        =>  'application/json',
+            'Authorization' =>  'Bearer '.$token
+        ],
+        'timeout'=>100
+    );
+
+    $client = new WP_Http();
+    $resp = $client->get('https://www.melhorenvio.com.br/api/v2/me/orders/search?q=' . $tracking, $params);
+
+    if ($resp instanceof WP_Error) {
+        return 'not found';
+    }
+
+    $data = end(json_decode($resp['body']));
+    if (is_null($data->tracking)) {
+        return 'not found';
+    }
+
+    add_post_meta($order_id, 'wpmelhorenvio_tracking_melhor_rastreio', $data->tracking, true);
     return $data->tracking;
 }
 

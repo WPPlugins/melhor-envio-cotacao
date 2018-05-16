@@ -55,6 +55,8 @@ function wpmelhorenvio_data_getAllTrackingsStatus() {
 
 function wpmelhorenvio_getAllInfoTrackings($orders, $args = []) {
 
+    
+
     $ordersId = '';
     foreach ($orders as $order) {
         $ordersId = $ordersId . $order->get_id() . ',';
@@ -69,7 +71,7 @@ function wpmelhorenvio_getAllInfoTrackings($orders, $args = []) {
     }
 
     $sql = "SELECT * FROM {$wpdb->prefix}tracking_codes_wpme WHERE order_id IN (" . $ordersId. ") limit " . $limit;
-    if (isset($args['statusme']) && $args['statusme'] != 'all') {
+    if (isset($args['statusme']) && $args['statusme'] != 'all' && isset($_GET['statusme'])) {
         $sql = "SELECT * FROM {$wpdb->prefix}tracking_codes_wpme WHERE order_id IN (" . $ordersId. ") AND status = '". $args['statusme'] ."' limit " . $limit;
     }
 
@@ -146,8 +148,8 @@ function wpmelhorenvio_data_deleteTracking($tracking){
 function wpmelhorenvio_data_updateTracking($order_id, $tracking_id, $status){
 
     global $wpdb;
-
-    $find = $wpdb->prepare("SELECT * {$wpdb->prefix}tracking_codes_wpme WHERE order_id = '%s'",$order_id);
+    
+    $find = $wpdb->prepare("SELECT * FROM {$wpdb->prefix}tracking_codes_wpme WHERE order_id = '%d'",$order_id);
     $result = $wpdb->query($find);
 
     if (!$result) {
@@ -155,6 +157,10 @@ function wpmelhorenvio_data_updateTracking($order_id, $tracking_id, $status){
         return $wpdb->query($insert);
     }
 
-    $sql = $wpdb->prepare("UPDATE {$wpdb->prefix}tracking_codes_wpme SET status='%s' WHERE tracking_id = '%s'",$status,$tracking);
-    return $wpdb->query($sql);
+    $sql = $wpdb->prepare("DELETE FROM  {$wpdb->prefix}tracking_codes_wpme  WHERE order_id = '%s'", $order_id);
+    $wpdb->query($sql);
+
+    $insert = $wpdb->prepare("INSERT INTO {$wpdb->prefix}tracking_codes_wpme (order_id, tracking_id, status) VALUES ('%d', '%s', '%s')",$order_id, $tracking_id, $status);
+    return $wpdb->query($insert);
+
 }
