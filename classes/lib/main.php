@@ -1,27 +1,27 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) { exit; }
-if (!class_exists('ewc_shipping_calculator')) {
+if (!class_exists('wp_melhor_envio_shipping_calculator')) {
 
-    class ewc_shipping_calculator {
+    class wp_melhor_envio_shipping_calculator {
 
         private static $plugin_url;
         private static $plugin_dir;
         private static $plugin_title = "Shipping Calculator";
-        private static $plugin_slug = "ewcship-calculator-setting";
-        private static $ewcship_option_key = "ewcship-calculator-setting";
-        private $ewcship_settings;
+        private static $plugin_slug = "wp_melhor_envioship-calculator-setting";
+        private static $wp_melhor_envioship_option_key = "wp_melhor_envioship-calculator-setting";
+        private $wp_melhor_envioship_settings;
         public static $calculator_metakey = "__calculator_hide";
 
         public function __construct()
         {
-            global $ewcship_plugin_dir, $ewcship_plugin_url;
+            global $wp_melhor_envioship_plugin_dir, $wp_melhor_envioship_plugin_url;
 
             /* plugin url and directory variable */
-            self::$plugin_dir = $ewcship_plugin_dir;
-            self::$plugin_url = $ewcship_plugin_url;
+            self::$plugin_dir = $wp_melhor_envioship_plugin_dir;
+            self::$plugin_url = $wp_melhor_envioship_plugin_url;
 
             /* load shipping calculator setting */
-            $this->ewcship_settings = get_option(self::$ewcship_option_key);
+            $this->wp_melhor_envioship_settings = get_option(self::$wp_melhor_envioship_option_key);
 
             /* localization */
             add_action( 'init', array( $this, 'load_plugin_textdomain' ) );
@@ -77,7 +77,7 @@ if (!class_exists('ewc_shipping_calculator')) {
          * Handle localisation
          */
         public function load_plugin_textdomain() {
-                load_plugin_textdomain( 'ewcship', false, dirname( plugin_basename( __FILE__ ) ) . '/i18n/' );
+                load_plugin_textdomain( 'wp_melhor_envioship', false, dirname( plugin_basename( __FILE__ ) ) . '/i18n/' );
         }
         
         public function save_quick_shipping_fields($product)
@@ -103,7 +103,7 @@ if (!class_exists('ewc_shipping_calculator')) {
             if ($column == 'name') {
                 $estMeta = get_post_meta($product_id, self::$calculator_metakey, true);
                 ?>
-                <div class="hidden" id="ewcwoo_shipping_inline_<?php echo $product_id; ?>">
+                <div class="hidden" id="wp_melhor_enviowoo_shipping_inline_<?php echo $product_id; ?>">
                     <div class="_shipping_enable"><?php echo $estMeta; ?></div>
                 </div>
                 <?php
@@ -135,7 +135,7 @@ if (!class_exists('ewc_shipping_calculator')) {
             $hide_calculator = "yes";
             if (isset($_GET["post"]))
                 $hide_calculator = get_post_meta($_GET["post"], self::$calculator_metakey, true);
-            woocommerce_wp_checkbox(array('id' => self::$calculator_metakey, 'value' => $hide_calculator, 'label' => __('Hide Shipping Calculator', 'ewchpa_hide_calculator')));
+            woocommerce_wp_checkbox(array('id' => self::$calculator_metakey, 'value' => $hide_calculator, 'label' => __('Hide Shipping Calculator', 'wp_melhor_enviohpa_hide_calculator')));
         }
 
         public function update_shipping_method()
@@ -204,6 +204,7 @@ if (!class_exists('ewc_shipping_calculator')) {
 
         public function display_shipping_calculator()
         {
+
             global $product;
             
             $id = (WC()->version < '2.7.0' ) ? $product->id : $product->get_id();
@@ -244,15 +245,19 @@ if (!class_exists('ewc_shipping_calculator')) {
                     $country = WC()->countries->countries[$country];
 
                     if (isset($shippingCharge['label'])) {
+
                         if (trim($this->get_setting("shipping_message")) != "") {
                             $message = str_replace(array("[shipping-method]", "[shipping-cost]", "[shipping-country]"), array($shippingCharge["label"], $shippingCharge["cost"], $country), $this->get_setting("shipping_message"));
                         } else {
-                            $message = $shippingCharge["label"] . " : " . $shippingCharge["cost"];
+                            $message  = "<b>Produto :</b> R$" . $shippingCharge["product_price"] . "</br>";
+                            $message .= "<b>".$shippingCharge["label"] . "</b> : R$" . $shippingCharge["cost"] . "</br>";
+                            $message .= "<b>Total :</b> R$" . $shippingCharge["total"];
+                            
                         }
 
-                        $returnResponse = array("code" => "success", "message" => __($message, "ewcship"));
+                        $returnResponse = array("code" => "success", "message" => $message);
                     } else if (isset($shippingCharge['code'])) {
-                        $returnResponse = array("code" => "error", "message" => __($shippingCharge['message'], "ewcship"));
+                        $returnResponse = array("code" => "error", "message" => __($shippingCharge['message'], "wp_melhor_envioship"));
                     } else {
                         $returnResponse = array("code" => "error", "message" => 'Método de envio não disponível');
                     }
@@ -275,7 +280,6 @@ if (!class_exists('ewc_shipping_calculator')) {
         }
 
         /* function for calculate shiiping */
-
         public function get_shipping_text($shipping_method, $country)
         {
             global $woocommerce, $post;
@@ -304,7 +308,16 @@ if (!class_exists('ewc_shipping_calculator')) {
 
             if (isset($packages[0]["rates"][$shipping_method])) {
                 $selectedShiiping = $packages[0]["rates"][$shipping_method];
-                $returnResponse = array("label" => $selectedShiiping->label, "cost" => wc_price($selectedShiiping->cost));
+
+                $_product = wc_get_product( $_POST['product_id'] );
+
+                $returnResponse = array(
+                    "label"         => $selectedShiiping->label, 
+                    "cost"          => number_format($selectedShiiping->cost, 2, ',', '.'), 
+                    "product_price" => number_format($_product->get_price(), 2, ',', '.'),
+                    "total"         => number_format((floatval($selectedShiiping->cost) + $_product->get_price()), 2, ',', '.')
+                );
+                
             } else {
                 $AllMethod = WC()->shipping->load_shipping_methods();
                 $selectedMethod = $AllMethod[$shipping_method];
@@ -321,6 +334,7 @@ if (!class_exists('ewc_shipping_calculator')) {
                     endif;
                 endif;
             }
+
             return $returnResponse;
         }
 
@@ -331,8 +345,8 @@ if (!class_exists('ewc_shipping_calculator')) {
                 // Add the color picker css file       
                 wp_enqueue_style('wp-color-picker');
 
-                wp_enqueue_script('ewcship-admin', self::$plugin_url . "classes/lib/assets/js/admin.js", array('wp-color-picker'), false, true);
-                wp_enqueue_style('ewcship-admin', self::$plugin_url . "classes/lib/assets/css/admin.css");
+                wp_enqueue_script('wp_melhor_envioship-admin', self::$plugin_url . "classes/lib/assets/js/admin.js", array('wp-color-picker'), false, true);
+                wp_enqueue_style('wp_melhor_envioship-admin', self::$plugin_url . "classes/lib/assets/css/admin.css");
             }
         }
 
@@ -355,25 +369,25 @@ if (!class_exists('ewc_shipping_calculator')) {
             $defaultOpen = ($this->get_setting('default_open') == 1) ? "block" : "none";
             ?>
             <script type="text/javascript">
-                var ewc_ajax_url = "<?php echo admin_url("admin-ajax.php") ?>";
+                var wp_melhor_envio_ajax_url = "<?php echo admin_url("admin-ajax.php") ?>";
             </script>
             <style type="text/css">
-                #ewc_shipping_calculator{margin-top:10px;max-width: <?php echo $this->get_setting('max_width') ? $this->get_setting('max_width') : 400 ?>px;}
-                .ewc_shipping_button{
+                #wp_melhor_envio_shipping_calculator{margin-top:10px;max-width: <?php echo $this->get_setting('max_width') ? $this->get_setting('max_width') : 400 ?>px;}
+                .wp_melhor_envio_shipping_button{
                     margin-bottom:10px;
                     text-align: <?php echo $buttonAlign; ?>
                 }
-                .ewc_shiiping_form{
+                .wp_melhor_envio_shiiping_form{
                     display:<?php echo $defaultOpen; ?>;
                 }
                 .loaderimage{
                     display:none;
                     margin-left:5px;
                 }
-                .ewc_message{margin-bottom:10px;}
-                .ewc_error{color:red;}
-                .ewc_success{color:green;}
-                .ewc_shipping_button .btn_shipping{
+                .wp_melhor_envio_message{margin-bottom:10px;}
+                .wp_melhor_envio_error{color:red;}
+                .wp_melhor_envio_success{color:green;}
+                .wp_melhor_envio_shipping_button .btn_shipping{
                     padding:8px 10px;
                     text-align: center;
                     display:inline-block;
@@ -423,15 +437,15 @@ if (!class_exists('ewc_shipping_calculator')) {
 
         public function saveSetting()
         {
-            $arrayRemove = array(self::$plugin_slug, "btn-ewcship-submit");
+            $arrayRemove = array(self::$plugin_slug, "btn-wp_melhor_envioship-submit");
             $saveData = array();
             foreach ($_POST as $key => $value):
                 if (in_array($key, $arrayRemove))
                     continue;
                 $saveData[$key] = $value;
             endforeach;
-            $this->ewcship_settings = $saveData;
-            update_option(self::$ewcship_option_key, $saveData);
+            $this->wp_melhor_envioship_settings = $saveData;
+            update_option(self::$wp_melhor_envioship_option_key, $saveData);
         }
 
         /* function for get setting */
@@ -442,13 +456,13 @@ if (!class_exists('ewc_shipping_calculator')) {
             if (!$key || $key == "")
                 return;
 
-            if (!isset($this->ewcship_settings[$key]))
+            if (!isset($this->wp_melhor_envioship_settings[$key]))
                 return;
 
-            return $this->ewcship_settings[$key];
+            return $this->wp_melhor_envioship_settings[$key];
         }
 
     }
 
 }
-new ewc_shipping_calculator();
+new wp_melhor_envio_shipping_calculator();

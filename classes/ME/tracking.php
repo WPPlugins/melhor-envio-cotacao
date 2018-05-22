@@ -22,6 +22,10 @@ function wpmelhorenvio_data_getAllTrackingsStatusId($orders){
         $ordersId = $ordersId . $order->get_id() . ',';
     }
     $ordersId = rtrim($ordersId,",");
+    
+    if ($ordersId == '' || is_null($ordersId) || empty($ordersId)) {
+        return [];
+    }
 
     global $wpdb;
     $sql = "SELECT * FROM {$wpdb->prefix}tracking_codes_wpme WHERE order_id IN (" . $ordersId. ") limit 3000";
@@ -55,13 +59,15 @@ function wpmelhorenvio_data_getAllTrackingsStatus() {
 
 function wpmelhorenvio_getAllInfoTrackings($orders, $args = []) {
 
-    
-
     $ordersId = '';
     foreach ($orders as $order) {
         $ordersId = $ordersId . $order->get_id() . ',';
     }
     $ordersId = rtrim($ordersId,",");
+
+    if ($ordersId == '' || is_null($ordersId) || empty($ordersId)) {
+        return [];
+    }
 
     global $wpdb;
 
@@ -108,6 +114,10 @@ function wpmelhorenvio_data_getAllTrackingsTrackingId($orders) {
         $ordersId = $ordersId . $order->get_id() . ',';
     }
     $ordersId = rtrim($ordersId,",");
+
+    if ($ordersId == '' || is_null($ordersId) || empty($ordersId)) {
+        return [];
+    }
 
     global $wpdb;
     $sql = "SELECT * FROM {$wpdb->prefix}tracking_codes_wpme WHERE order_id IN (" . $ordersId. ") limit 3000";

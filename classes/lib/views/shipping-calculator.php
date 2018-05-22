@@ -1,8 +1,28 @@
-<div id="ewc_shipping_calculator">
-    <div class="ewc_shipping_button"><a href="javascript:void(0);" class="btn_shipping"><?php echo  "Simular cotação"; ?></a></div>
-    <div class="ewc_shiiping_form">
+
+<style>
+
+    .wp_melhor_envio_shipping_button {
+        display:none;
+    }
+
+    .wp_melhor_envio_shipping_button a {
+        line-height: 35px;
+    }
+    .wp_melhor_envio_shipping_button a img{
+        float: left;
+        margin-right: 10px;
+        width: 20px;
+        margin-top: 8px;
+    }
+    .price {
+        font-size:15px!important;
+    }
+</style>
+<div id="wp_melhor_envio_shipping_calculator">
+    <div class="wp_melhor_envio_shipping_button"><a href="javascript:void(0);" class="button btn_shipping"><img src="<?php echo self::$plugin_url ?>assets/img/truck.png"><?php echo  "Simular frete"; ?></a></div>
+    <div class="wp_melhor_envio_shiiping_form">
         <?php if ($this->get_setting("display_message") != 1): ?>
-            <div class="ewc_message"></div>
+            <div class="wp_melhor_envio_message"></div>
         <?php endif; ?>
 
         <form class="woocommerce-shipping-calculator" action="" method="post">
@@ -96,12 +116,12 @@
                 </p>    
                 <?php if ($this->get_setting("shipping_type") != 2): ?>
                 <p>
-                    <button type="submit"  name="ewc_calc_shipping" value="1" class="ewc_calc_shipping button"><?php 'Simular' ?></button>
-                    <span class="loaderimage"><img src="<?php echo self::$plugin_url ?>classes/lib/assets/images/ewc-loader.gif" alt=""></span>
+                    <button type="submit"  name="wp_melhor_envio_calc_shipping" value="1" class="button wp_melhor_envio_calc_shipping button"><?php 'Simular' ?></button>
+                    <span class="loaderimage"><img src="<?php echo self::$plugin_url ?>classes/lib/assets/images/wp_melhor_envio-loader.gif" alt=""></span>
                 </p>
                 <?php endif; ?>
                 <?php if ($this->get_setting("display_message") == 1): ?>
-                    <div class="ewc_message"></div>
+                    <div class="wp_melhor_envio_message"></div>
                 <?php endif; ?>
                 <?php wp_nonce_field('woocommerce-cart'); ?>
             </section>

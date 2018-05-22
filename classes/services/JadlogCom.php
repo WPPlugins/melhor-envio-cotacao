@@ -97,10 +97,19 @@ if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', g
 							'label'   => 'Porcentagem de lucro',
 							'default' => (get_option('woocommerce_jadlog_com_pl_custom_shipping')) ? get_option('woocommerce_jadlog_com_pl_custom_shipping') : 0
 						),
+						'shipping_class' => array(
+							'title'       => 'Classe de entrega',
+							'type'        => 'select',
+							// 'description' => ''
+							'desc_tip'    => true,
+							'default'     => '',
+							'class'       => 'wc-enhanced-select',
+							'options'     => get_shipping_classes_options(),
+						),
 					);
 				} 
 
-				/**
+				/**'
 				 * calculate_shipping function.
 				 *
 				 * @access public

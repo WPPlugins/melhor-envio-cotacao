@@ -115,3 +115,20 @@ function getServicesActive() {
     return ['1', '2', '3', '4', '7'];
 }
 
+/**
+ * Get shipping classes options.
+ *
+ * @return array
+ */
+function get_shipping_classes_options() {
+    $shipping_classes = WC()->shipping->get_shipping_classes();
+    $options          = array(
+        '' => 'Selecione o tipo de classe de entrega',
+    );
+
+    if ( ! empty( $shipping_classes ) ) {
+        $options += wp_list_pluck( $shipping_classes, 'name', 'slug' );
+    }
+
+    return $options;
+}
