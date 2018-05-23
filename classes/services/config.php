@@ -132,3 +132,4 @@ function get_shipping_classes_options() {
 
     return $options;
 }
+

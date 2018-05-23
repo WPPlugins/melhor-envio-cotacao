@@ -1,6 +1,9 @@
 
 <style>
 
+    .wp_melhor_envio_calc_shipping {
+        display:none;
+    }
     .wp_melhor_envio_shipping_button {
         display:none;
     }
@@ -17,6 +20,7 @@
     .price {
         font-size:15px!important;
     }
+    
 </style>
 <div id="wp_melhor_envio_shipping_calculator">
     <div class="wp_melhor_envio_shipping_button"><a href="javascript:void(0);" class="button btn_shipping"><img src="<?php echo self::$plugin_url ?>assets/img/truck.png"><?php echo  "Simular frete"; ?></a></div>

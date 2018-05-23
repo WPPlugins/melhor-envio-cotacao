@@ -103,7 +103,7 @@ if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', g
 							'type'        => 'select',
 							// 'description' => ''
 							'desc_tip'    => true,
-							'default'     => '',
+							'default'     => get_class_option_jadlog_package(),
 							'class'       => 'wc-enhanced-select',
 							'options'     => get_shipping_classes_options(),
 						),
@@ -174,6 +174,15 @@ if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', g
 		return false;
 	}
 
+	function get_class_option_jadlog_package() {
+
+		$co = get_option('woocommerce_jadlog_package_class_option');
+		if (!$co) {
+			return '';
+		}
+		return $co;
+	}
+
 	function calculate_delivery_time_jadlog_package($delivery_time) {
 
 		$days_extras = intval(get_option('woocommerce_jadlog_package_days_extra_custom_shipping'));	
@@ -220,6 +229,10 @@ if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', g
 
 	// UPDATE OPTION 
 	if (isset($_GET['page']) && $_GET['page'] == 'wc-settings' && isset($_GET['tab']) && $_GET['tab'] == 'shipping' && isset($_GET['instance_id']) ) {
+
+		if (isset($_POST['woocommerce_jadlog_package_shipping_class'])) {
+			update_option_value_jadlog_package('woocommerce_jadlog_package_class_option', $_POST['woocommerce_jadlog_package_shipping_class']);
+		}
 
 		if (isset($_POST['woocommerce_jadlog_package_title_custom_shipping'])) {
 			update_option_value_jadlog_package('woocommerce_jadlog_package_title_custom_shipping', $_POST['woocommerce_jadlog_package_title_custom_shipping']);

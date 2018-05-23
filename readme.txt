@@ -50,9 +50,9 @@ Para habilitar a sua conta é necessário se cadastrar no site do Melhor Envio, 
 
 == Changelog ==
 
-= 1.3.11 =
+= 1.3.12 =
 
-* Ajustes na simulação de frete na tela do produto
+* Implementaçaõ de classes de envio
 
 == Notas de Atualização ==
 
