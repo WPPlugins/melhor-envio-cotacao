@@ -54,6 +54,10 @@ Para habilitar a sua conta é necessário se cadastrar no site do Melhor Envio, 
 
 * Implementaçaõ de classes de envio
 
+= 1.3.13 =
+
+* ajuste na exibição de prazos para mostrar o intervalo de entrega.  
+
 == Notas de Atualização ==
 
 1.0.0 Versão de lançamento.

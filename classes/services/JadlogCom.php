@@ -65,23 +65,7 @@ if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', g
 							'label'   => 'Exibir estimativa de entrega',
 							'default' => (get_option('woocommerce_jadlog_com_ee_custom_shipping')) ? get_option('woocommerce_jadlog_com_ee_custom_shipping') : "no"
 						),
-						// 'ar_custom_shipping' => array(
-						// 	'title'   => 'Aviso de recebimento',
-						// 	'type'    => 'checkbox',
-						// 	'description' => 'Isso controla se deve adicionar o custo de serviço de aviso de recebimento',
-						// 	'desc_tip'    => true,
-						// 	'label'   => 'Ativar aviso de recebimento',
-						// 	'default' => (get_option('woocommerce_jadlog_com_ar_custom_shipping')) ? get_option('woocommerce_jadlog_com_ar_custom_shipping') : "no"
-						// ),
-						// 'mp_custom_shipping' => array(
-						// 	'title'   => 'Mão Propria',
-						// 	'type'    => 'checkbox',
-						// 	'description' => 'Isso controla se deve adicionar o custo de serviço de mão própria',
-						// 	'desc_tip'    => true,
-						// 	'label'   => 'Ativar mão Propria',
-						// 	'default' => (get_option('woocommerce_jadlog_com_mp_custom_shipping')) ? get_option('woocommerce_jadlog_com_mp_custom_shipping') : "no"
-						// ),
-						'days_extra_custom_shipping' => array(
+						'custom_shipping' => array(
 							'title'   => 'Dias extras',
 							'type'    => 'number',
 							'description' => 'Adiciona dias na estimativa na entrega',
@@ -127,7 +111,7 @@ if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', g
 
                         $rate = array(
                             'id'       => "wpmelhorenvio_".$result->company->name."_".$result->name,
-                            'label'    => $this->title . calculate_delivery_time_jadlog_com($result->delivery_time),
+                            'label'    => $this->title . calculate_delivery_time_jadlog_com($result->delivery_range),
                             'cost'     => calcute_value_shipping_jadlog_com($result->price),
 							'calc_tax' => 'per_item',
 							'meta_data' => [
@@ -192,11 +176,19 @@ if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', g
 
 		$days_extras = intval(get_option('woocommerce_jadlog_com_days_extra_custom_shipping'));	
 		$time = '';
+
 			if (get_option('woocommerce_jadlog_com_ee_custom_shipping') == 'yes') {
 			$days_extras = intval(get_option('woocommerce_jadlog_com_days_extra_custom_shipping'));
 
-			$time = '(' . ($delivery_time + $days_extras) . ' dias)';
-			if ($delivery_time + $days_extras < 1) {
+			if ($delivery_range->min == $delivery_range->max) {
+				$time = ' (' . ($delivery_range->max + $days_extras) . ' dias)';
+			}
+
+			if ($delivery_range->min < $delivery_range->max) {
+				$time = ' (' . ($delivery_range->min + $days_extras) . ' à ' . ($delivery_range->max + $days_extras) . ' dias)';
+			}
+
+			if ($delivery_time + $days_extras <= 1) {
 				$time = ' (1 dia)';
 			}
 		}

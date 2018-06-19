@@ -130,7 +130,7 @@ if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', g
 
                         $rate = array(
                             'id'       => "wpmelhorenvio_".$result->company->name."_".$result->name,
-                            'label'    => $this->title . calculate_delivery_time_jadlog_package($result->delivery_time),
+                            'label'    => $this->title . calculate_delivery_time_jadlog_package($result->delivery_range),
                             'cost'     => calcute_value_shipping_jadlog_package($result->price),
                             'calc_tax' => 'per_item',
 							'meta_data' => [
@@ -190,8 +190,15 @@ if ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', g
 			if (get_option('woocommerce_jadlog_package_ee_custom_shipping') == 'yes') {
 			$days_extras = intval(get_option('woocommerce_jadlog_package_days_extra_custom_shipping'));
 
-			$time = '(' . ($delivery_time + $days_extras) . ' dias)';
-			if ($delivery_time + $days_extras < 1) {
+			if ($delivery_range->min == $delivery_range->max) {
+				$time = ' (' . ($delivery_range->max + $days_extras) . ' dias)';
+			}
+
+			if ($delivery_range->min < $delivery_range->max) {
+				$time = ' (' . ($delivery_range->min + $days_extras) . ' à ' . ($delivery_range->max + $days_extras) . ' dias)';
+			}
+
+			if ($delivery_time + $days_extras <= 1) {
 				$time = ' (1 dia)';
 			}
 		}
